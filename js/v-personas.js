@@ -14,6 +14,7 @@
     else D.mov(Object.assign(base, { tipo: 'cambio', de: antes, grupo: gid }));
   };
 
+  App.opcionesGrupo = opcionesGrupo;
   function opcionesGrupo(seccion, sel) {
     var gs = D.db.grupos.slice().sort(function (a, b) {
       return (b.seccion === seccion) - (a.seccion === seccion) || a.nombre.localeCompare(b.nombre);
@@ -34,9 +35,13 @@
         '<div class="fila-3"><label class="campo"><span>Sexo</span><select name="sexo"><option value="M">Mujer</option><option value="H">Hombre</option></select></label>' +
         '<label class="campo"><span>Edad</span><input name="edad" type="number" min="18" max="110" inputmode="numeric"></label>' +
         '<label class="campo"><span>Teléfono</span><input name="tel" inputmode="tel" maxlength="10" placeholder="10 números"></label></div>' +
+        '<div class="fila-3"><label class="campo"><span>Domicilio</span><input name="dom" placeholder="Calle y número"></label>' +
+        '<label class="campo"><span>Ocupación</span><input name="ocu" placeholder="Ej.: comerciante"></label>' +
+        '<label class="campo"><span>Papel en la red</span><select name="rol"><option value="simpatizante">Simpatizante</option><option value="promotor">Promotor(a)</option><option value="lider">Líder de manzana</option></select></label></div>' +
         '<label class="campo"><span>Sección</span><select name="seccion">' + App.opcionesSeccion(op.seccion || '01') + '</select></label>' +
         '<label class="campo"><span>Grupo</span><select name="grupo">' + opcionesGrupo(op.seccion || '01', op.grupo) + '</select></label>' +
         '<label class="check"><input type="checkbox" name="ine" checked> Mostró su credencial para votar</label>' +
+        '<label class="check"><input type="checkbox" name="aviso" checked> Firmó el aviso de privacidad</label>' +
         '<p class="error-form" hidden></p></form>',
       alAbrir: function (m) {
         m.querySelector('[name=seccion]').addEventListener('change', function (e) {
@@ -55,7 +60,7 @@
           if (D.dentroSeccion(la, ln, s)) { lat = +la.toFixed(5); lng = +ln.toFixed(5); break; }
         }
         var p = { id: D.nuevoId('p'), nombre: v('nombre'), ap1: v('ap1'), ap2: v('ap2'), sexo: v('sexo'), edad: +v('edad') || null,
-          tel: v('tel'), ine: f.elements.ine.checked, seccion: s.id, grupo: null, lat: lat, lng: lng, alta: Date.now(), por: App.usuario.id };
+          tel: v('tel'), ine: f.elements.ine.checked, dom: v('dom'), ocu: v('ocu'), rol: v('rol'), aviso: f.elements.aviso.checked, reu: [0, 0], seccion: s.id, grupo: null, lat: lat, lng: lng, alta: Date.now(), por: App.usuario.id };
         D.db.personas.push(p); D.porId[p.id] = p;
         if (v('grupo')) App.cambiarGrupo(p, v('grupo'));
         else D.mov({ tipo: 'registro', persona: p.id, por: App.usuario.id, seccion: p.seccion });
@@ -63,37 +68,6 @@
         if (op.alGuardar) op.alGuardar(p);
         App.refrescar();
       } }]
-    });
-  };
-
-  App.fichaPersona = function (id) {
-    var A = App, p = D.porId[id]; if (!p) return;
-    var s = D.seccion[p.seccion], g = D.porId[p.grupo];
-    var ap = D.db.apoyos.filter(function (a) { return a.persona === p.id; }).sort(function (a, b) { return b.fecha - a.fecha; });
-    var movs = D.db.movs.filter(function (m) { return m.persona === p.id; }).slice(0, 8);
-    A.modal({
-      titulo: A.esc(D.nombre(p)), clase: 'modal-ficha', sinFoco: true,
-      html: '<div class="ficha-cab"><span class="avatar grande">' + p.nombre[0] + p.ap1[0] + '</span><div>' +
-        '<p>' + (p.sexo === 'M' ? 'Mujer' : 'Hombre') + (p.edad ? ', ' + p.edad + ' años' : '') + '</p>' +
-        '<p class="suave">Sección ' + s.id + ' · ' + A.esc(s.nombre) + '</p>' +
-        '<div class="etiquetas">' + (p.ine ? '<span class="et et-ok">' + ico('idcard') + 'Con INE</span>' : '<span class="et et-aviso">' + ico('idcard') + 'Sin INE</span>') +
-        (p.tel ? '<span class="et" title="Teléfono protegido: solo se ven los primeros y los últimos números">' + ico('phone') + App.telProtegido(p.tel) + '</span>' : '') + '</div></div></div>' +
-        '<label class="campo"><span>Grupo</span><select id="fichaGrupo">' + opcionesGrupo(p.seccion, p.grupo) + '</select></label>' +
-        '<label class="campo"><span>Motivo del cambio (opcional)</span><input id="fichaNota" placeholder="Ej.: se cambió de domicilio"></label>' +
-        '<h3 class="sub-ficha">Apoyos (' + ap.length + ')</h3>' + (ap.length ? '<ul class="lista-apoyos">' + ap.map(function (a) {
-          return '<li><span class="estado e-' + a.estado + '">' + a.estado + '</span>' + a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) + '<small>' + A.fecha(a.fecha) + '</small></li>';
-        }).join('') + '</ul>' : '<p class="suave">Todavía no recibe apoyos.</p>') +
-        '<h3 class="sub-ficha">Historial</h3><ul class="movs compacto">' + movs.map(window.filaMov).join('') + '</ul>' +
-        '<p class="suave pie-ficha">Registró: ' + A.esc(D.usuario(p.por).nombre) + ' · ' + A.fecha(p.alta, true) + '</p>',
-      acciones: [
-        { texto: A.esAdmin() ? 'Entregar apoyo' : 'Pedir apoyo', ico: 'gift', accion: function (m, cerrar) { cerrar(); App.formApoyo(p.id); return false; } },
-        { texto: 'Guardar cambios', clase: 'btn-primario', ico: 'check', accion: function (m) {
-          var nuevo = m.querySelector('#fichaGrupo').value || null;
-          if (nuevo === (p.grupo || null)) { A.aviso('No hubo cambios'); return; }
-          App.cambiarGrupo(p, nuevo, m.querySelector('#fichaNota').value.trim());
-          A.aviso(nuevo ? 'Grupo actualizado: ' + D.porId[nuevo].nombre : 'Salió de su grupo', 'ok');
-          A.refrescar();
-        } }]
     });
   };
 

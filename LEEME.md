@@ -10,8 +10,13 @@ apoyos son inventados (semilla fija: siempre salen los mismos).
 - **Mapa:** contorno del municipio y localidades de OpenStreetMap (Nominatim, 21-dic-2026, ODbL). Las 24 secciones son de
   DEMOSTRACIÓN (celdas alrededor de las localidades), no las del INE. Se regeneran con `python herramientas/hacer-mapa.py`
   (necesita `shapely`). Para usar las oficiales hay que conseguir la cartografía del INE.
-- **Piezas:** `js/datos.js` (datos inventados y guardado), `js/app.js` (entrada, menú, rutas, ventanas), `js/v-*.js`
-  (una pantalla cada uno), `css/` (base, entrada y pantallas), `vendor/leaflet` 1.9.4 (huella SRI verificada).
+- **Lista nominal y meta:** cada sección trae una lista nominal DE EJEMPLO (~25 mil en total) y su meta es un porcentaje
+  de ella (60 % de fábrica; se cambia en Ajustes). Unas 4,400 personas inventadas dan ~29 % de avance.
+- **Piezas:** `js/catalogos.js` (nombres, calles, ocupaciones), `js/datos.js` (datos inventados y guardado), `js/app.js`
+  (entrada, menú, rutas, ventanas), `js/tablero.js` (parte de arriba de Inicio y mapitas SVG), `js/ficha-persona.js`
+  (expediente de cada persona), `js/v-*.js` (una pantalla cada uno), `css/` (base, entrada, pantallas y tablero),
+  `vendor/leaflet` 1.9.4 (huella SRI verificada). Letra Archivo de Google Fonts (sin internet usa la del sistema).
+- Los datos se guardan con la clave `rt-carranza-v2`: si cambia cómo se inventan, suba esa versión en `datos.js`.
 - Al cambiar un `.js` o `.css`, suba el `?v=` en `index.html` para que el navegador no use la copia vieja.
 
 ## Publicada

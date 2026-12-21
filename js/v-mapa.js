@@ -2,28 +2,36 @@
 (function () {
   var D = window.Datos, G = window.GEO_CARRANZA;
   var mapa = null, capaSec = null, capaLoc = null, capaPer = null, capaBase = null, capaNombres = null;
-  var estado = { pinta: 'enGrupo', loc: true, per: false, base: 'calles' };
+  var estado = { pinta: 'avance', loc: true, per: false, base: 'calles' };
   var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   var BASES = {  // fondos de Esri: no piden llave; solo necesitan internet
     calles: [ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', 'Mapa &copy; Esri, HERE, Garmin, &copy; colaboradores de OpenStreetMap'],
     satelite: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes &copy; Esri, Maxar, Earthstar Geographics']
   };
   var NOMBRES_SAT = ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
-  var PINTA = { enGrupo: 'En grupos', personas: 'Registradas', apoyos: 'Apoyos' };
+  var PINTA = { avance: 'Avance', enGrupo: 'En grupos', personas: 'Registradas', apoyos: 'Apoyos' };
 
   function valor(x) { return x[estado.pinta]; }
 
   function panelMunicipio(st) {
-    var A = window.App, t = { personas: 0, enGrupo: 0, grupos: 0, apoyos: 0 };
+    var A = window.App, t = { personas: 0, enGrupo: 0, grupos: 0, apoyos: 0, ln: 0, meta: 0 };
     Object.keys(st).forEach(function (k) { Object.keys(t).forEach(function (c) { t[c] += st[k][c]; }); });
     var orden = G.secciones.slice().sort(function (a, b) { return valor(st[b.id]) - valor(st[a.id]); });
     return '<div class="pm-cab"><small>Municipio</small><h2>Venustiano Carranza</h2><p class="suave">' + G.secciones.length + ' secciones · ' + G.localidades.length + ' localidades en el mapa</p>' +
       '<p class="nota-demo">' + ico('layers') + '<span>Secciones de demostración. En el sistema final se cargan las oficiales del INE.</span></p></div>' +
       '<div class="mini-kpis"><div><strong>' + A.num(t.personas) + '</strong><small>registradas</small></div><div><strong>' + A.num(t.enGrupo) + '</strong><small>en grupos</small></div>' +
       '<div><strong>' + A.num(t.grupos) + '</strong><small>grupos</small></div><div><strong>' + A.num(t.apoyos) + '</strong><small>apoyos</small></div></div>' +
+      metaBloque(t.ln, t.meta, t.personas) +
       '<h3 class="pm-sub">Secciones por «' + PINTA[estado.pinta].toLowerCase() + '»</h3><ol class="lista-sec">' + orden.map(function (s) {
-        return '<li><button data-sec="' + s.id + '"><span class="ls-num">' + s.id + '</span><span class="ls-nom">' + A.esc(s.nombre) + '</span><b>' + A.num(valor(st[s.id])) + '</b></button></li>';
+        return '<li><button data-sec="' + s.id + '"><span class="ls-num">' + s.id + '</span><span class="ls-nom">' + A.esc(s.nombre) + '</span><b>' + A.num(valor(st[s.id])) + (estado.pinta === 'avance' ? ' %' : '') + '</b></button></li>';
       }).join('') + '</ol>';
+  }
+  // Lista nominal, meta (un % de ella) y cuánto se lleva: lo que pidieron ver por sección.
+  function metaBloque(ln, meta, personas) {
+    var A = window.App, p = A.pct(personas, meta);
+    return '<div class="pm-meta"><div class="pm-meta-num"><strong>' + p + ' %</strong><small>de la meta</small></div><div>' +
+      '<span class="barra-av"><span style="width:' + Math.min(100, p) + '%"></span></span>' +
+      '<p>' + A.num(personas) + ' de ' + A.num(meta) + ' · meta del ' + D.metaPct() + ' % de una lista nominal de ' + A.num(ln) + '</p></div></div>';
   }
   function panelSeccion(s, st) {
     var A = window.App, x = st[s.id], grupos = D.db.grupos.filter(function (g) { return g.seccion === s.id; });
@@ -34,6 +42,7 @@
       (s.localidad === 'Rancherías' ? 'Rancherías y parajes' : 'Localidad: ' + A.esc(s.localidad)) + ' · ' + s.km2 + ' km²</p></div>' +
       '<div class="mini-kpis"><div><strong>' + x.personas + '</strong><small>registradas</small></div><div><strong>' + x.enGrupo + '</strong><small>en grupos (' + A.pct(x.enGrupo, x.personas) + '%)</small></div>' +
       '<div><strong>' + x.apoyos + '</strong><small>entregas de apoyo</small></div><div><strong>' + x.pendientes + '</strong><small>por aprobar</small></div></div>' +
+      metaBloque(x.ln, x.meta, x.personas) +
       '<h3 class="pm-sub">Grupos de la sección (' + grupos.length + ')</h3><ul class="lista-grupos">' + grupos.map(function (g) {
         var n = D.integrantes(g.id).length;
         return '<li><a href="#/grupos/' + g.id + '"><span>' + A.esc(g.nombre) + '</span><span class="lg-barra"><span style="width:' + Math.min(100, A.pct(n, g.meta)) + '%"></span></span><b>' + n + '/' + g.meta + '</b></a></li>';
@@ -79,8 +88,8 @@
           ly.setStyle({ fillColor: color, fillOpacity: (estado.base === 'satelite' ? 0.05 : 0.1) + (estado.base === 'satelite' ? 0.4 : 0.55) * v, color: sel ? '#0f1226' : '#fff', weight: sel ? 3.5 : 1.4 });
           if (sel) ly.bringToFront();
         });
-        el.querySelector('#leyenda').innerHTML = '<small>' + PINTA[estado.pinta] + ' por sección</small><div class="ley-barra" style="--c:' + color + '"></div>' +
-          '<div class="ley-num"><span>0</span><span>' + A.num(max) + '</span></div>';
+        el.querySelector('#leyenda').innerHTML = '<small>' + (estado.pinta === 'avance' ? 'Avance a la meta' : PINTA[estado.pinta]) + ' por sección</small><div class="ley-barra" style="--c:' + color + '"></div>' +
+          '<div class="ley-num"><span>0</span><span>' + A.num(max) + (estado.pinta === 'avance' ? ' %' : '') + '</span></div>';
       };
       var verMunicipio = function () {
         seleccion = null; pintar(); panel.innerHTML = panelMunicipio(st); pintarIconos(panel);
@@ -98,7 +107,7 @@
       G.secciones.forEach(function (s) {
         var ly = L.polygon(s.anillos, { weight: 1.4, color: '#fff' });
         ly.seccion = s; capas[s.id] = ly;
-        ly.bindTooltip('<b>Sección ' + s.id + '</b><br>' + A.esc(s.nombre) + '<br>' + st[s.id].personas + ' registradas · ' + st[s.id].enGrupo + ' en grupos', { sticky: true });
+        ly.bindTooltip('<b>Sección ' + s.id + '</b><br>' + A.esc(s.nombre) + '<br>' + A.num(st[s.id].personas) + ' de ' + A.num(st[s.id].meta) + ' de la meta (' + st[s.id].avance + ' %)<br>Lista nominal: ' + A.num(st[s.id].ln), { sticky: true });
         ly.on('click', function () { verSeccion(s.id, false); });
         ly.addTo(capaSec);
       });

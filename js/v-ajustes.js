@@ -17,7 +17,8 @@
           var c = A.COLORES[k];
           return '<button role="radio" aria-checked="' + (aj.color === k) + '" data-color="' + k + '" style="--m:' + c.hex + '"><span></span>' + c.nombre + '</button>';
         }).join('') + '</div></div>' +
-        '<label class="campo"><span>Meta de personas registradas</span><input id="ajMeta" type="number" min="100" step="50" value="' + aj.meta + '" inputmode="numeric"></label>' +
+        '<label class="campo"><span>Meta de registro: porcentaje de la lista nominal de cada sección</span><input id="ajMeta" type="number" min="1" max="100" step="5" value="' + D.metaPct() + '" inputmode="numeric"></label>' +
+        '<p class="suave" id="ajMetaTxt"></p>' +
         '<button class="btn btn-primario" id="ajGuardar">' + ico('check') + 'Guardar</button></article>' +
         '<article class="tarjeta"><h3>Cuentas de la demo</h3><div class="tabla-caja"><table class="tabla"><thead><tr><th>Nombre</th><th>Rol</th><th>Registros</th><th class="ocultar-cel">Movimientos</th></tr></thead>' +
         '<tbody>' + D.USUARIOS.map(cuenta).join('') + '</tbody></table></div>' +
@@ -30,7 +31,12 @@
         '<li>El contorno del municipio y las localidades vienen de OpenStreetMap. Las secciones son de ejemplo: en el sistema final se cargan las oficiales del INE.</li>' +
         '<li>El fondo del mapa (calles y satélite) sí necesita internet.</li></ul></article>';
 
-      var color = aj.color;
+      var color = aj.color, txtMeta = function () {
+        var v = +el.querySelector('#ajMeta').value;
+        el.querySelector('#ajMetaTxt').textContent = v >= 1 && v <= 100 ? 'Con ' + v + ' %, la meta del municipio es de ' + A.num(window.GEO_CARRANZA.secciones.reduce(function (t, x) { return t + Math.round(D.db.ln[x.id] * v / 100); }, 0)) +
+          ' personas (lista nominal de ejemplo: ' + A.num(D.listaTotal()) + ').' : 'Escriba un número del 1 al 100.';
+      };
+      txtMeta(); el.querySelector('#ajMeta').addEventListener('input', txtMeta);
       el.querySelector('.muestras').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         color = b.dataset.color;
@@ -40,8 +46,8 @@
       el.querySelector('#ajGuardar').addEventListener('click', function () {
         aj.marca = el.querySelector('#ajMarca').value.trim() || 'Red Territorial';
         var meta = el.querySelector('#ajMeta').value.trim();
-        if (!/^\d+$/.test(meta) || +meta < 100 || +meta > 100000) { A.aviso('La meta debe ser un número entero entre 100 y 100,000', 'mal'); return; }
-        aj.color = color; aj.meta = +meta;
+        if (!/^\d+$/.test(meta) || +meta < 1 || +meta > 100) { A.aviso('La meta debe ser un porcentaje entero del 1 al 100', 'mal'); return; }
+        aj.color = color; aj.metaPct = +meta;
         D.guardar(); A.aplicarTema(); A.aviso('Ajustes guardados', 'ok');
       });
       el.querySelector('#ajReiniciar').addEventListener('click', function () {
