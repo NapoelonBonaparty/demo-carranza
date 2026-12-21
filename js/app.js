@@ -180,6 +180,8 @@
     },
 
     // ---------- Utilidades ----------
+    // Los teléfonos de la demo son inventados: se tapan para no exhibir por casualidad el número de alguien real.
+    telProtegido: function (t) { return t.slice(0, 3) + ' ••• ••' + t.slice(-2); },
     esc: function (s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
         return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];

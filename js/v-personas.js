@@ -77,7 +77,7 @@
         '<p>' + (p.sexo === 'M' ? 'Mujer' : 'Hombre') + (p.edad ? ', ' + p.edad + ' años' : '') + '</p>' +
         '<p class="suave">Sección ' + s.id + ' · ' + A.esc(s.nombre) + '</p>' +
         '<div class="etiquetas">' + (p.ine ? '<span class="et et-ok">' + ico('idcard') + 'Con INE</span>' : '<span class="et et-aviso">' + ico('idcard') + 'Sin INE</span>') +
-        (p.tel ? '<span class="et">' + ico('phone') + p.tel.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3') + '</span>' : '') + '</div></div></div>' +
+        (p.tel ? '<span class="et" title="Teléfono protegido: solo se ven los primeros y los últimos números">' + ico('phone') + App.telProtegido(p.tel) + '</span>' : '') + '</div></div></div>' +
         '<label class="campo"><span>Grupo</span><select id="fichaGrupo">' + opcionesGrupo(p.seccion, p.grupo) + '</select></label>' +
         '<label class="campo"><span>Motivo del cambio (opcional)</span><input id="fichaNota" placeholder="Ej.: se cambió de domicilio"></label>' +
         '<h3 class="sub-ficha">Apoyos (' + ap.length + ')</h3>' + (ap.length ? '<ul class="lista-apoyos">' + ap.map(function (a) {

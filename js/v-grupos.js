@@ -109,7 +109,7 @@
       '<a class="btn btn-secundario" href="#/mapa?seccion=' + s.id + '">' + ico('map') + 'Ver en el mapa</a></div>' +
       '<div class="rejilla-2 ancho-izq"><article class="tarjeta"><h3>Integrantes (' + gente.length + ')</h3><ul class="integrantes">' + gente.map(function (p) {
         return '<li><button class="int-nom" data-ficha="' + p.id + '"><span class="avatar chico">' + p.nombre[0] + p.ap1[0] + '</span><span><b>' + A.esc(D.nombre(p)) + '</b>' +
-          '<small>' + (p.id === g.responsable ? 'Responsable · ' : '') + (p.ine ? 'Con INE' : 'Sin INE') + (p.tel ? ' · ' + p.tel : '') + '</small></span></button>' +
+          '<small>' + (p.id === g.responsable ? 'Responsable · ' : '') + (p.ine ? 'Con INE' : 'Sin INE') + (p.tel ? ' · ' + App.telProtegido(p.tel) : '') + '</small></span></button>' +
           '<span class="int-acc">' + (p.id !== g.responsable ? '<button class="btn-icono" data-resp="' + p.id + '" title="Hacer responsable" aria-label="Hacer responsable">' + ico('shield') + '</button>' : '') +
           '<button class="btn-icono" data-mover="' + p.id + '" title="Mover a otro grupo" aria-label="Mover a otro grupo">' + ico('swap') + '</button>' +
           '<button class="btn-icono peligro" data-baja="' + p.id + '" title="Sacar del grupo" aria-label="Sacar del grupo">' + ico('userMinus') + '</button></span></li>';
