@@ -256,3 +256,9 @@
 .campo .buscador input, .buscador input { border: 0; box-shadow: none; min-height: 0; padding: 10px 0; }
 .grupo-avance .barra-av { flex: none; }
 .comprobante .logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+@media (max-width: 700px) {
+  .tabla td:first-child { white-space: normal; }
+  .vista.vista-mapa { grid-template-rows: 68vh auto; }
+  .mapa-leyenda small { display: none; }
+  .mapa-leyenda { width: 120px; padding: 6px 8px; }
+}

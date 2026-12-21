@@ -26,6 +26,7 @@
       grupo: ['folderPlus', 'Nuevo grupo ' + gn(g)],
       alta: ['userPlus', n + ' entró a ' + gn(g)],
       registro: ['user', n + ' quedó registrado'],
+      responsable: ['shield', n + ' es la nueva persona responsable de ' + gn(g)],
       cambio: ['swap', n + ' pasó de ' + gn(de) + ' a ' + gn(g)],
       baja: ['userMinus', n + ' salió de ' + gn(g)],
       apoyo: ['gift', n + ' recibió ' + (a ? a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) : 'un apoyo')],
@@ -39,7 +40,7 @@
 
   App.vistas.inicio = {
     render: function (el) {
-      var A = window.App, yo = A.usuario, admin = A.esAdmin(), db = D.db, hoy = Date.now(), semana = hoy - 7 * D.DIA;
+      var A = window.App, yo = A.usuario, admin = A.esAdmin(), db = D.db, hoy = Date.now(), semana = new Date().setHours(0, 0, 0, 0) - 6 * D.DIA;
       var personas = admin ? db.personas : db.personas.filter(function (p) { return p.por === yo.id; });
       var enGrupo = personas.filter(function (p) { return p.grupo; }).length;
       var nuevas = personas.filter(function (p) { return p.alta > semana; }).length;
@@ -80,8 +81,9 @@
 
         '<div class="rejilla-2">' +
         '<article class="tarjeta meta"><h3>Meta de ' + (admin ? 'registro' : 'mis registros') + '</h3><div class="meta-cuerpo">' + anillo(A.pct(personas.length, meta)) +
-        '<div><p class="grande">' + A.num(personas.length) + ' <small>de ' + A.num(meta) + '</small></p><p class="suave">Faltan ' + A.num(Math.max(0, meta - personas.length)) +
-        ' personas. A este ritmo (' + Math.round(nuevas / 7 * 10) / 10 + ' por día) ' + (nuevas ? 'se alcanza en unas ' + Math.ceil(Math.max(0, meta - personas.length) / (nuevas / 7) / 7) + ' semanas.' : 'falta empujar.') + '</p>' +
+        '<div><p class="grande">' + A.num(personas.length) + ' <small>de ' + A.num(meta) + '</small></p><p class="suave">' + (personas.length >= meta ? '¡Meta superada! Van ' + A.num(personas.length - meta) + ' personas de más.' :
+        'Faltan ' + A.num(meta - personas.length) + ' personas. A este ritmo (' + Math.round(nuevas / 7 * 10) / 10 + ' por día) ' +
+        (nuevas ? 'se alcanza en unas ' + Math.max(1, Math.ceil((meta - personas.length) / (nuevas / 7) / 7)) + ' semanas.' : 'falta empujar.')) + '</p>' +
         (admin ? '<a class="enlace" href="#/ajustes">Cambiar la meta' + ico('chevron') + '</a>' : '') + '</div></div></article>' +
         '<article class="tarjeta"><h3>Registros de los últimos 14 días</h3><div class="columnas" role="img" aria-label="Registros por día">' +
         dias.map(function (x) {

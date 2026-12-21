@@ -47,6 +47,7 @@
         var f = m.querySelector('form'), v = function (n) { return f.elements[n].value.trim(); };
         var err = m.querySelector('.error-form');
         if (!v('nombre') || !v('ap1')) { err.textContent = 'Escriba al menos el nombre y el primer apellido.'; err.hidden = false; return false; }
+        if (v('edad') && !(+v('edad') >= 18 && +v('edad') <= 110 && /^\d+$/.test(v('edad')))) { err.textContent = 'La edad debe ser un número entre 18 y 110.'; err.hidden = false; return false; }
         if (v('tel') && !/^\d{10}$/.test(v('tel'))) { err.textContent = 'El teléfono debe tener 10 números.'; err.hidden = false; return false; }
         var s = D.seccion[v('seccion')], b = D.caja(s), lat = s.lat, lng = s.lng;
         for (var k = 0; k < 60; k++) {

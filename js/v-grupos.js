@@ -50,6 +50,7 @@
         m.querySelector('#agLista').addEventListener('click', function (e) {
           var b = e.target.closest('button[data-id]'); if (!b) return;
           var p = D.porId[b.dataset.id], antes = D.porId[p.grupo];
+          if (p.grupo === g.id) return;  // doble toque: ya entró
           App.cambiarGrupo(p, g.id, antes ? 'Agregado desde el grupo' : '');
           cerrar(); A.aviso(D.nombre(p) + (antes ? ' pasó de ' + antes.nombre : ' entró al grupo'), 'ok'); A.refrescar();
         });
@@ -70,8 +71,9 @@
         '<label class="campo"><span>Motivo</span><input id="mvNota" placeholder="Ej.: se cambió de domicilio"></label>',
       acciones: [{ texto: 'Cancelar' }, { texto: 'Mover', clase: 'btn-primario', ico: 'swap', accion: function (m) {
         var destino = m.querySelector('#mvGrupo').value;
-        if (g.responsable === p.id) g.responsable = null;
-        App.cambiarGrupo(p, destino, m.querySelector('#mvNota').value.trim());
+        var nota = m.querySelector('#mvNota').value.trim();
+        if (g.responsable === p.id) { g.responsable = null; nota = (nota ? nota + '. ' : '') + 'Era responsable: el grupo quedó sin responsable'; }
+        App.cambiarGrupo(p, destino, nota);
         A.aviso(D.nombre(p) + ' pasó a ' + D.porId[destino].nombre, 'ok'); A.refrescar();
       } }]
     });
@@ -85,8 +87,9 @@
         '<label class="campo"><span>Motivo</span><select id="bjNota"><option>Ya no quiso participar</option><option>Se fue a vivir fuera</option>' +
         '<option>Duplicado en otro grupo</option><option>Falleció</option></select></label>',
       acciones: [{ texto: 'Cancelar' }, { texto: 'Sacar del grupo', clase: 'btn-peligro', ico: 'userMinus', accion: function (m) {
-        if (g.responsable === p.id) g.responsable = null;
-        App.cambiarGrupo(p, null, m.querySelector('#bjNota').value);
+        var nota = m.querySelector('#bjNota').value;
+        if (g.responsable === p.id) { g.responsable = null; nota += '. Era responsable: el grupo quedó sin responsable'; }
+        App.cambiarGrupo(p, null, nota);
         A.aviso(D.nombre(p) + ' salió del grupo', 'ok'); A.refrescar();
       } }]
     });
@@ -119,7 +122,9 @@
       if (b.dataset.ficha) App.fichaPersona(b.dataset.ficha);
       if (b.dataset.mover) mover(D.porId[b.dataset.mover], g);
       if (b.dataset.baja) baja(D.porId[b.dataset.baja], g);
-      if (b.dataset.resp) { g.responsable = b.dataset.resp; A.aviso('Nuevo responsable: ' + D.nombre(D.porId[b.dataset.resp]), 'ok'); A.refrescar(); }
+      if (b.dataset.resp) {
+        g.responsable = b.dataset.resp;
+        D.mov({ tipo: 'responsable', persona: b.dataset.resp, grupo: g.id, por: A.usuario.id, seccion: g.seccion }); A.aviso('Nuevo responsable: ' + D.nombre(D.porId[b.dataset.resp]), 'ok'); A.refrescar(); }
     });
   }
 

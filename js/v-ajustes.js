@@ -39,7 +39,9 @@
       });
       el.querySelector('#ajGuardar').addEventListener('click', function () {
         aj.marca = el.querySelector('#ajMarca').value.trim() || 'Red Territorial';
-        aj.color = color; aj.meta = Math.max(100, +el.querySelector('#ajMeta').value || 1500);
+        var meta = el.querySelector('#ajMeta').value.trim();
+        if (!/^\d+$/.test(meta) || +meta < 100 || +meta > 100000) { A.aviso('La meta debe ser un número entero entre 100 y 100,000', 'mal'); return; }
+        aj.color = color; aj.meta = +meta;
         D.guardar(); A.aplicarTema(); A.aviso('Ajustes guardados', 'ok');
       });
       el.querySelector('#ajReiniciar').addEventListener('click', function () {
