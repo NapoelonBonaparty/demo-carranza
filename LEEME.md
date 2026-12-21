@@ -13,3 +13,9 @@ apoyos son inventados (semilla fija: siempre salen los mismos).
 - **Piezas:** `js/datos.js` (datos inventados y guardado), `js/app.js` (entrada, menú, rutas, ventanas), `js/v-*.js`
   (una pantalla cada uno), `css/` (base, entrada y pantallas), `vendor/leaflet` 1.9.4 (huella SRI verificada).
 - Al cambiar un `.js` o `.css`, suba el `?v=` en `index.html` para que el navegador no use la copia vieja.
+
+## Publicada
+
+- En GitHub Pages: https://napoelonbonaparty.github.io/demo-carranza/ (repositorio público `NapoelonBonaparty/demo-carranza`, rama `master`).
+- Para actualizarla: suba el `?v=` en `index.html`, haga commit y `git push`; GitHub la vuelve a publicar en uno o dos minutos.
+- Para quitarla: en GitHub, Settings → Pages → Unpublish site (o borre el repositorio).
