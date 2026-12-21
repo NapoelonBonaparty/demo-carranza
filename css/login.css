@@ -1,0 +1,52 @@
+/* Pantalla de entrada: arte con el mapa del municipio a la izquierda y la tarjeta de cuentas de prueba a la derecha. */
+.entrada { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; }
+.entrada-arte { background: radial-gradient(900px 520px at 18% 8%, color-mix(in srgb, var(--acento) 60%, #0f1226) 0%, #0f1226 62%), #0f1226; color: #fff; padding: 40px 48px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.entrada-arte::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
+.entrada-marca { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.entrada-marca strong { display: block; font-size: 18px; }
+.entrada-marca small { color: #b4bad6; }
+.entrada-mapa { flex: 1; display: grid; place-items: center; padding: 20px 0; min-height: 260px; position: relative; z-index: 1; }
+.entrada-texto { position: relative; z-index: 1; }
+.entrada-texto h1 { font-size: clamp(24px, 2.5vw, 34px); font-weight: 700; letter-spacing: -.01em; max-width: 540px; }
+.entrada-texto ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; color: #d3d7ec; }
+.entrada-texto li { display: flex; align-items: center; gap: 10px; }
+.ico-in { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,.09); color: #fff; }
+
+.svg-mun { width: 100%; max-width: 580px; height: auto; overflow: visible; }
+.svg-mun .mun { fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.6); stroke-width: 3; stroke-linejoin: round; }
+.svg-mun .sec { fill: color-mix(in srgb, var(--acento) 28%, transparent); stroke: rgba(255,255,255,.38); stroke-width: 1.5; stroke-linejoin: round; opacity: 0; animation: secIn .6s forwards; }
+.svg-mun .sec:nth-of-type(3n) { fill: color-mix(in srgb, var(--acento) 55%, transparent); }
+.svg-mun .sec:nth-of-type(4n+1) { fill: color-mix(in srgb, var(--acento) 40%, transparent); }
+.svg-mun .loc { fill: #fff; opacity: 0; animation: secIn .5s forwards; }
+.svg-mun text { fill: #e6e9f7; font-size: 24px; font-weight: 600; opacity: 0; animation: secIn .6s 2s forwards; paint-order: stroke; stroke: #0f1226; stroke-width: 5px; }
+@keyframes secIn { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .svg-mun * { animation: none !important; opacity: 1 !important; } }
+
+.entrada-panel { display: grid; place-items: center; padding: 32px 20px; background: var(--fondo); }
+.entrada-tarjeta { width: min(430px, 100%); background: #fff; border-radius: 22px; padding: 30px 28px; box-shadow: 0 20px 50px rgba(15,18,38,.10); border: 1px solid var(--borde); }
+.entrada-tarjeta h2 { font-size: 27px; margin: 14px 0 4px; }
+.sub { color: var(--texto-2); margin: 0 0 18px; }
+.roles { display: grid; gap: 10px; margin-bottom: 18px; }
+.rol { display: flex; align-items: center; gap: 14px; text-align: left; border: 1.5px solid var(--borde); background: #fff; border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, background .15s; }
+.rol:hover { border-color: var(--acento-medio); }
+.rol[aria-checked="true"] { border-color: var(--acento); background: var(--acento-suave); box-shadow: 0 0 0 3px var(--acento-medio); }
+.rol-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--fondo); color: var(--acento-osc); flex: none; }
+.rol[aria-checked="true"] .rol-ico { background: var(--acento); color: #fff; }
+.rol-ico .ico { width: 22px; height: 22px; }
+.rol-txt strong { display: block; font-size: 15.5px; }
+.rol-txt small { color: var(--texto-2); font-size: 13px; }
+.pista { font-size: 13px; color: var(--texto-2); margin: -6px 0 14px; }
+.pie-entrada { text-align: center; font-size: 12.5px; color: var(--texto-2); margin: 18px 0 0; }
+
+@media (max-width: 900px) {
+  .entrada { grid-template-columns: 1fr; }
+  .entrada-arte { padding: 20px 20px 16px; }
+  .entrada-mapa { min-height: 0; padding: 8px 0 4px; }
+  .entrada-mapa svg { max-height: 170px; }
+  .svg-mun text { display: none; }
+  .entrada-texto h1 { font-size: 19px; }
+  .entrada-texto ul { display: none; }
+  .entrada-panel { padding: 16px 14px 28px; align-items: start; }
+  .entrada-tarjeta { padding: 22px 18px; }
+  .entrada-tarjeta h2 { font-size: 23px; margin-top: 10px; }
+}

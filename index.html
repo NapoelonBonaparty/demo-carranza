@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1226">
+<meta name="robots" content="noindex, nofollow">
+<title>Red Territorial · Venustiano Carranza (demo)</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/base.css?v=12">
+<link rel="stylesheet" href="css/login.css?v=12">
+<link rel="stylesheet" href="css/vistas.css?v=12">
+</head>
+<body>
+
+<!-- ============ ENTRADA ============ -->
+<div id="entrada" class="entrada" hidden>
+  <aside class="entrada-arte">
+    <div class="entrada-marca">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <strong class="js-marca">Red Territorial</strong>
+        <small>Venustiano Carranza, Chiapas</small>
+      </div>
+    </div>
+    <div class="entrada-mapa" id="entradaMapa" aria-hidden="true"></div>
+    <div class="entrada-texto">
+      <h1>Toda la organización del municipio en un solo mapa.</h1>
+      <ul>
+        <li><span class="ico-in" data-ico="map"></span>Secciones y localidades con su avance</li>
+        <li><span class="ico-in" data-ico="users"></span>Grupos, integrantes y sus movimientos</li>
+        <li><span class="ico-in" data-ico="gift"></span>Apoyos entregados y por entregar</li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="entrada-panel">
+    <form class="entrada-tarjeta" id="formEntrada" autocomplete="off" novalidate>
+      <span class="pildora-demo">Versión demostrativa</span>
+      <h2>Bienvenido</h2>
+      <p class="sub">Elija con qué cuenta de prueba quiere entrar.</p>
+
+      <div class="roles" role="radiogroup" aria-label="Cuenta de prueba">
+        <button type="button" class="rol" role="radio" aria-checked="true" data-rol="admin">
+          <span class="rol-ico" data-ico="shield"></span>
+          <span class="rol-txt"><strong>Demo Administrador</strong><small>Ve todo: mapa, grupos, apoyos y reportes</small></span>
+        </button>
+        <button type="button" class="rol" role="radio" aria-checked="false" data-rol="capturista">
+          <span class="rol-ico" data-ico="clipboard"></span>
+          <span class="rol-txt"><strong>Demo Capturista</strong><small>Registra personas, arma grupos y pide apoyos</small></span>
+        </button>
+      </div>
+
+      <label class="campo">
+        <span>Usuario</span>
+        <input id="entUsuario" name="usuario" value="demo.admin" spellcheck="false" autocapitalize="off">
+      </label>
+      <label class="campo">
+        <span>Contraseña</span>
+        <input id="entClave" name="clave" type="password" value="demo">
+      </label>
+      <p class="pista">Contraseña de prueba: <b>demo</b></p>
+      <p class="error-entrada" id="entError" role="alert" hidden></p>
+
+      <button class="btn btn-primario btn-grande" type="submit">
+        <span data-ico="lock"></span> Entrar
+      </button>
+      <p class="pie-entrada">Los nombres y cifras de esta demo son ficticios.<br>Desarrollado por <b>Nodo Cero Digital</b></p>
+    </form>
+  </main>
+</div>
+
+<!-- ============ SISTEMA ============ -->
+<div id="sistema" class="sistema" hidden>
+  <nav class="lateral" aria-label="Menú principal">
+    <div class="lateral-marca">
+      <span class="logo" aria-hidden="true"></span>
+      <div><strong class="js-marca">Red Territorial</strong><small>V. Carranza, Chiapas</small></div>
+    </div>
+    <ul id="menu" class="menu"></ul>
+    <div class="lateral-pie">
+      <span class="pildora-demo">Demo · datos ficticios</span>
+    </div>
+  </nav>
+
+  <div class="principal">
+    <header class="barra">
+      <div class="barra-titulo">
+        <h1 id="tituloVista">Inicio</h1>
+        <span class="barra-sub" id="subVista"></span>
+      </div>
+      <div class="barra-usuario">
+        <span class="rol-chip" id="rolChip">Administrador</span>
+        <button class="usuario-btn" id="usuarioBtn" aria-haspopup="true" aria-expanded="false">
+          <span class="avatar" id="avatar">DA</span>
+          <span class="usuario-nombre" id="usuarioNombre">Demo Administrador</span>
+        </button>
+        <div class="usuario-menu" id="usuarioMenu" hidden>
+          <button data-accion="cambiar"><span data-ico="refresh"></span> Cambiar de cuenta</button>
+          <button data-accion="salir"><span data-ico="logout"></span> Salir</button>
+        </div>
+      </div>
+    </header>
+    <main id="vista" class="vista" tabindex="-1"></main>
+  </div>
+
+  <nav class="abajo" id="menuAbajo" aria-label="Menú"></nav>
+</div>
+
+<div id="capaModal" class="capa-modal" hidden></div>
+<div id="avisos" class="avisos" aria-live="polite"></div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/geo-carranza.js?v=12"></script>
+<script src="js/iconos.js?v=12"></script>
+<script src="js/datos.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+<script src="js/v-inicio.js?v=12"></script>
+<script src="js/v-mapa.js?v=12"></script>
+<script src="js/v-personas.js?v=12"></script>
+<script src="js/v-grupos.js?v=12"></script>
+<script src="js/v-movimientos.js?v=12"></script>
+<script src="js/v-apoyos.js?v=12"></script>
+<script src="js/v-ajustes.js?v=12"></script>
+<script>App.arrancar();</script>
+</body>
+</html>

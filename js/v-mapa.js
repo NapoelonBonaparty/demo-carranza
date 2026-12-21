@@ -1,0 +1,166 @@
+// Mapa: secciones pintadas por avance, localidades, personas como puntos y la ficha de cada sección.
+(function () {
+  var D = window.Datos, G = window.GEO_CARRANZA;
+  var mapa = null, capaSec = null, capaLoc = null, capaPer = null, capaBase = null, capaNombres = null;
+  var estado = { pinta: 'enGrupo', loc: true, per: false, base: 'calles' };
+  var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+  var BASES = {  // fondos de Esri: no piden llave; solo necesitan internet
+    calles: [ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', 'Mapa &copy; Esri, HERE, Garmin, &copy; colaboradores de OpenStreetMap'],
+    satelite: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes &copy; Esri, Maxar, Earthstar Geographics']
+  };
+  var NOMBRES_SAT = ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+  var PINTA = { enGrupo: 'En grupos', personas: 'Registradas', apoyos: 'Apoyos' };
+
+  function valor(x) { return x[estado.pinta]; }
+
+  function panelMunicipio(st) {
+    var A = window.App, t = { personas: 0, enGrupo: 0, grupos: 0, apoyos: 0 };
+    Object.keys(st).forEach(function (k) { Object.keys(t).forEach(function (c) { t[c] += st[k][c]; }); });
+    var orden = G.secciones.slice().sort(function (a, b) { return valor(st[b.id]) - valor(st[a.id]); });
+    return '<div class="pm-cab"><small>Municipio</small><h2>Venustiano Carranza</h2><p class="suave">' + G.secciones.length + ' secciones · ' + G.localidades.length + ' localidades en el mapa</p>' +
+      '<p class="nota-demo">' + ico('layers') + '<span>Secciones de demostración. En el sistema final se cargan las oficiales del INE.</span></p></div>' +
+      '<div class="mini-kpis"><div><strong>' + A.num(t.personas) + '</strong><small>registradas</small></div><div><strong>' + A.num(t.enGrupo) + '</strong><small>en grupos</small></div>' +
+      '<div><strong>' + A.num(t.grupos) + '</strong><small>grupos</small></div><div><strong>' + A.num(t.apoyos) + '</strong><small>apoyos</small></div></div>' +
+      '<h3 class="pm-sub">Secciones por «' + PINTA[estado.pinta].toLowerCase() + '»</h3><ol class="lista-sec">' + orden.map(function (s) {
+        return '<li><button data-sec="' + s.id + '"><span class="ls-num">' + s.id + '</span><span class="ls-nom">' + A.esc(s.nombre) + '</span><b>' + A.num(valor(st[s.id])) + '</b></button></li>';
+      }).join('') + '</ol>';
+  }
+  function panelSeccion(s, st) {
+    var A = window.App, x = st[s.id], grupos = D.db.grupos.filter(function (g) { return g.seccion === s.id; });
+    var ap = D.db.apoyos.filter(function (a) { var p = D.porId[a.persona]; return p && p.seccion === s.id && a.estado === 'entregado'; });
+    var porTipo = {}; ap.forEach(function (a) { porTipo[a.tipo] = (porTipo[a.tipo] || 0) + a.cantidad; });
+    return '<button class="btn-texto" data-volver>' + ico('back') + 'Regresar al municipio</button>' +
+      '<div class="pm-cab"><small>Sección ' + s.id + ' · demostración</small><h2>' + A.esc(s.nombre) + '</h2><p class="suave">' +
+      (s.localidad === 'Rancherías' ? 'Rancherías y parajes' : 'Localidad: ' + A.esc(s.localidad)) + ' · ' + s.km2 + ' km²</p></div>' +
+      '<div class="mini-kpis"><div><strong>' + x.personas + '</strong><small>registradas</small></div><div><strong>' + x.enGrupo + '</strong><small>en grupos (' + A.pct(x.enGrupo, x.personas) + '%)</small></div>' +
+      '<div><strong>' + x.apoyos + '</strong><small>apoyos</small></div><div><strong>' + x.pendientes + '</strong><small>por aprobar</small></div></div>' +
+      '<h3 class="pm-sub">Grupos de la sección (' + grupos.length + ')</h3><ul class="lista-grupos">' + grupos.map(function (g) {
+        var n = D.integrantes(g.id).length;
+        return '<li><a href="#/grupos/' + g.id + '"><span>' + A.esc(g.nombre) + '</span><span class="lg-barra"><span style="width:' + Math.min(100, A.pct(n, g.meta)) + '%"></span></span><b>' + n + '/' + g.meta + '</b></a></li>';
+      }).join('') + '</ul>' +
+      (ap.length ? '<h3 class="pm-sub">Apoyos entregados aquí</h3><ul class="chips-lista">' + Object.keys(porTipo).map(function (k) {
+        return '<li>' + A.esc(D.tipo[k].nombre) + ' <b>' + porTipo[k] + '</b></li>'; }).join('') + '</ul>' : '') +
+      '<div class="pm-acciones"><a class="btn btn-primario" href="#/personas?seccion=' + s.id + '">' + ico('users') + 'Ver las ' + x.personas + ' personas</a>' +
+      '<a class="btn btn-secundario" href="#/movimientos?seccion=' + s.id + '">' + ico('activity') + 'Movimientos</a></div>';
+  }
+
+  App.vistas.mapa = {
+    render: function (el, ruta) {
+      var A = window.App, color = A.colorHex();
+      A.sub('Venustiano Carranza, Chiapas');
+      el.innerHTML = '<div class="mapa-caja"><div id="mapaL" class="mapa-l" aria-label="Mapa del municipio"></div>' +
+        '<div class="mapa-controles">' +
+        '<div class="segmentos" role="group" aria-label="Pintar secciones por">' + Object.keys(PINTA).map(function (k) {
+          return '<button data-pinta="' + k + '" aria-pressed="' + (estado.pinta === k) + '">' + PINTA[k] + '</button>'; }).join('') + '</div>' +
+        '<div class="segmentos" role="group" aria-label="Fondo del mapa"><button data-base="calles" aria-pressed="' + (estado.base === 'calles') + '">Mapa</button>' +
+        '<button data-base="satelite" aria-pressed="' + (estado.base === 'satelite') + '">Satélite</button></div>' +
+        '<label class="interruptor"><input type="checkbox" data-capa="loc"' + (estado.loc ? ' checked' : '') + '> Localidades</label>' +
+        '<label class="interruptor"><input type="checkbox" data-capa="per"' + (estado.per ? ' checked' : '') + '> Personas</label></div>' +
+        '<div class="mapa-leyenda" id="leyenda"></div></div>' +
+        '<aside class="mapa-panel" id="panelMapa" aria-live="polite"></aside>';
+
+      var st = D.statsSeccion(), panel = el.querySelector('#panelMapa');
+      mapa = L.map(el.querySelector('#mapaL'), { zoomControl: true, attributionControl: true, preferCanvas: true, zoomSnap: 0.25 });
+      var base = function () {
+        if (capaBase) mapa.removeLayer(capaBase);
+        if (capaNombres) { mapa.removeLayer(capaNombres); capaNombres = null; }
+        capaBase = L.tileLayer(BASES[estado.base][0], { attribution: BASES[estado.base][1], maxZoom: 18 }).addTo(mapa);
+        if (estado.base === 'satelite') capaNombres = L.tileLayer(NOMBRES_SAT, { maxZoom: 18, opacity: 0.9 }).addTo(mapa);
+        capaBase.bringToBack();
+      };
+      base();
+      L.polygon(G.municipio, { color: '#0f1226', weight: 3, fill: false, dashArray: '8 6', interactive: false }).addTo(mapa);
+
+      var max = 1, seleccion = null;
+      var pintar = function () {
+        max = Math.max.apply(null, G.secciones.map(function (s) { return valor(st[s.id]); }).concat([1]));
+        capaSec.eachLayer(function (ly) {
+          var v = valor(st[ly.seccion.id]) / max, sel = seleccion === ly.seccion.id;
+          ly.setStyle({ fillColor: color, fillOpacity: (estado.base === 'satelite' ? 0.05 : 0.1) + (estado.base === 'satelite' ? 0.4 : 0.55) * v, color: sel ? '#0f1226' : '#fff', weight: sel ? 3.5 : 1.4 });
+          if (sel) ly.bringToFront();
+        });
+        el.querySelector('#leyenda').innerHTML = '<small>' + PINTA[estado.pinta] + ' por sección</small><div class="ley-barra" style="--c:' + color + '"></div>' +
+          '<div class="ley-num"><span>0</span><span>' + A.num(max) + '</span></div>';
+      };
+      var verMunicipio = function () {
+        seleccion = null; pintar(); panel.innerHTML = panelMunicipio(st); pintarIconos(panel);
+        el.classList.remove('con-seccion');
+      };
+      var verSeccion = function (id, mover) {
+        var ly = capas[id]; if (!ly) return;
+        seleccion = id; pintar(); panel.innerHTML = panelSeccion(ly.seccion, st); pintarIconos(panel); panel.scrollTop = 0;
+        el.classList.add('con-seccion');
+        if (mover) mapa.fitBounds(ly.getBounds(), { padding: [30, 30], maxZoom: 15 });
+      };
+
+      var capas = {};
+      capaSec = L.featureGroup().addTo(mapa);
+      G.secciones.forEach(function (s) {
+        var ly = L.polygon(s.anillos, { weight: 1.4, color: '#fff' });
+        ly.seccion = s; capas[s.id] = ly;
+        ly.bindTooltip('<b>Sección ' + s.id + '</b><br>' + A.esc(s.nombre) + '<br>' + st[s.id].personas + ' registradas · ' + st[s.id].enGrupo + ' en grupos', { sticky: true });
+        ly.on('click', function () { verSeccion(s.id, false); });
+        ly.addTo(capaSec);
+      });
+      var etiquetas = L.layerGroup().addTo(mapa), etUrbanas = L.layerGroup();
+      capaSec.eachLayer(function (ly) {
+        var s = ly.seccion, c = ly.getBounds().getCenter();
+        var urbana = /^Cabecera/.test(s.nombre);
+        var donde = urbana || !D.dentroSeccion(c.lat, c.lng, s) ? [s.lat, s.lng] : [c.lat, c.lng];
+        L.marker(donde, { interactive: false,
+          icon: L.divIcon({ className: 'et-sec', html: s.id, iconSize: [26, 18] }) }).addTo(urbana ? etUrbanas : etiquetas);
+      });
+      // Las secciones de la cabecera son chicas: su número sale al acercarse.
+      var verUrbanas = function () { mapa.getZoom() >= 13 ? etUrbanas.addTo(mapa) : mapa.removeLayer(etUrbanas); };
+      mapa.on('zoomend', verUrbanas);
+
+      capaLoc = L.layerGroup();
+      G.localidades.forEach(function (l) {
+        var fijo = /Venustiano|Pujiltic|Aguacatenango|^Soyatitán/.test(l.nombre), izq = /Pujiltic/.test(l.nombre);
+        L.circleMarker([l.lat, l.lng], { radius: l.tipo === 'cabecera' ? 8 : 5.5, color: '#fff', weight: 2, fillColor: '#0f1226', fillOpacity: 1 })
+          .bindTooltip(A.esc(fijo ? l.nombre.replace('San Francisco ', '') : l.nombre), { permanent: fijo, direction: izq ? 'left' : 'right', className: 'et-loc', offset: [izq ? -8 : 8, 0] })
+          .addTo(capaLoc);
+      });
+      capaPer = L.layerGroup();
+      var ponerPersonas = function () {
+        capaPer.clearLayers();
+        D.db.personas.forEach(function (p) {
+          L.circleMarker([p.lat, p.lng], { radius: 3, weight: 0, fillColor: p.grupo ? color : '#64748b', fillOpacity: 0.85 })
+            .bindTooltip(A.esc(D.nombre(p)) + (p.grupo ? '<br>' + A.esc(D.porId[p.grupo].nombre) : '<br>Sin grupo')).addTo(capaPer);
+        });
+      };
+      if (estado.loc) capaLoc.addTo(mapa);
+      if (estado.per) { ponerPersonas(); capaPer.addTo(mapa); }
+
+      mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] });
+      setTimeout(function () {  // ya con su tamaño final, se vuelve a encuadrar
+        if (!mapa) return;
+        mapa.invalidateSize();
+        if (seleccion) mapa.fitBounds(capas[seleccion].getBounds(), { padding: [30, 30], maxZoom: 15 });
+        else mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] });
+      }, 120);
+
+      el.querySelector('.mapa-controles').addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.pinta) estado.pinta = b.dataset.pinta;
+        if (b.dataset.base) { estado.base = b.dataset.base; base(); }
+        b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        seleccion ? verSeccion(seleccion) : verMunicipio();
+      });
+      el.querySelector('.mapa-controles').addEventListener('change', function (e) {
+        var c = e.target.dataset.capa; if (!c) return;
+        estado[c] = e.target.checked;
+        var capa = c === 'loc' ? capaLoc : capaPer;
+        if (c === 'per' && e.target.checked && !capaPer.getLayers().length) ponerPersonas();
+        e.target.checked ? capa.addTo(mapa) : mapa.removeLayer(capa);
+      });
+      panel.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-sec]'); if (b) return verSeccion(b.dataset.sec, true);
+        if (e.target.closest('[data-volver]')) { verMunicipio(); mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] }); }
+      });
+
+      ruta.q.seccion ? verSeccion(ruta.q.seccion, true) : verMunicipio();
+    },
+    salir: function () { if (mapa) { mapa.remove(); mapa = null; capaBase = null; capaNombres = null; } }
+  };
+})();
