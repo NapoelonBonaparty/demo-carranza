@@ -1,0 +1,115 @@
+/* Menú: columna clara con secciones (administrador), barra de arriba (capturista) y barra de abajo (celular). */
+.lateral { width: var(--lat); background: #fff; color: var(--texto); display: flex; flex-direction: column; position: fixed; inset: 0 auto 0 0; border-right: 1px solid var(--borde); z-index: 30; transition: width .18s; }
+.principal { transition: margin-left .18s; }
+.lateral .logo { background: var(--acento); }
+.lateral .logo::before { background: #fff; }
+.lateral .logo::after { background: var(--acento); }
+.lateral-marca { display: flex; align-items: center; gap: 12px; padding: 14px 16px 24px; position: relative; }
+.lateral-marca > div { min-width: 0; }
+.lateral-marca strong { display: block; font-size: 16.5px; font-weight: 750; font-stretch: 92%; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lateral-marca small { font-size: 13px; color: var(--texto-2); white-space: nowrap; }
+.lateral-marca::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px; background: var(--acento-medio); -webkit-mask: var(--greca) repeat-x 0 0 / 20px 10px; mask: var(--greca) repeat-x 0 0 / 20px 10px; }
+.lat-encoger { position: absolute; right: -14px; top: 54px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid #c3cac9; background: #fff; color: var(--texto); display: grid; place-items: center; cursor: pointer; padding: 0; z-index: 2; }
+.lat-encoger:hover { background: var(--acento-suave); color: var(--acento-osc); }
+.lat-encoger .ico { width: 15px; height: 15px; transform: rotate(180deg); }
+.lat-nuevo { margin: 14px 12px 4px; min-height: 44px; flex: none; }
+:is(.btn, .lat-encoger, .usuario-menu button) > [data-ico] { display: grid; }
+
+.menu { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 12px 12px; scrollbar-width: thin; }
+.menu ul { list-style: none; margin: 0; padding: 0; }
+.menu-tit { margin: 0; padding: 14px 12px 5px; font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.menu li { position: relative; }
+.menu a { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 8px 12px; margin-bottom: 2px; border-radius: 8px; color: #3d4649; text-decoration: none; font-weight: 600; position: relative; }
+.menu a:hover { background: var(--fondo); color: var(--texto); }
+.menu a .ico { width: 19px; height: 19px; }
+.menu a.activa { background: var(--acento-suave); color: var(--acento-osc); font-weight: 700; }
+.menu a.activa::before { content: ""; position: absolute; left: 0; top: 9px; bottom: 9px; width: 4px; border-radius: 0 4px 4px 0; background: var(--acento); }
+.globo { margin-left: auto; background: var(--chispa); color: #2b0d04; font-size: 12.5px; border-radius: 99px; padding: 1px 8px; }
+
+/* Grupos por sección, bajo su renglón */
+.sub-abre { position: absolute; right: 4px; top: 4px; width: 32px; height: 32px; border: 0; border-radius: 7px; background: none; color: var(--texto-2); display: grid; place-items: center; cursor: pointer; }
+.sub-abre:hover { background: color-mix(in srgb, var(--texto) 9%, transparent); color: var(--texto); }
+.sub-abre .ico { width: 16px; height: 16px; transition: transform .15s; }
+.sub-abre[aria-expanded="true"] .ico { transform: rotate(90deg); }
+.menu .sub { margin: 2px 0 6px 21px; padding-left: 9px; border-left: 2px solid var(--acento-medio); max-height: clamp(112px, calc(100vh - 656px), 420px); overflow-y: auto; scrollbar-width: thin; }
+.menu .sub a { min-height: 32px; padding: 5px 8px; gap: 8px; margin: 0; font-size: 14px; font-weight: 500; border-radius: 6px; }
+.menu .sub b { font-variant-numeric: tabular-nums; color: var(--acento-osc); }
+.menu .sub span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu .sub small { color: var(--texto-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+.menu .sub a[aria-current] { background: var(--acento-suave); font-weight: 700; }
+
+/* Cuenta: tarjeta al pie del menú; se muda a la barra del título en el celular (js/menu.js) */
+.lateral-pie { padding: 10px 12px 12px; border-top: 1px solid var(--borde); }
+.cuenta { position: relative; }
+.usuario-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--fondo); border: 0; border-radius: 10px; padding: 7px 10px 7px 8px; min-height: 50px; cursor: pointer; text-align: left; color: inherit; }
+.usuario-btn:hover, .usuario-btn[aria-expanded="true"] { background: var(--acento-suave); }
+.usuario-txt { flex: 1; min-width: 0; line-height: 1.25; }
+.usuario-nombre { display: block; font-weight: 700; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.usuario-rol { display: block; font-size: 13px; color: var(--texto-2); }
+.usuario-btn > .ico-flecha { color: var(--texto-2); display: grid; }
+.usuario-btn > .ico-flecha .ico { width: 15px; height: 15px; transform: rotate(-90deg); }
+.usuario-menu { position: absolute; left: 0; bottom: calc(100% + 8px); background: #fff; border: 1px solid var(--borde); border-radius: 12px; box-shadow: var(--sombra); padding: 6px; width: 100%; min-width: 220px; z-index: 40; color: var(--texto); }
+.usuario-menu button { display: flex; gap: 10px; align-items: center; width: 100%; background: none; border: 0; padding: 11px 12px; border-radius: 8px; cursor: pointer; text-align: left; font-weight: 600; }
+.usuario-menu button:hover { background: var(--fondo); }
+
+.abajo { display: none; }
+
+@media (min-width: 861px) {
+  .vista-personas #pNueva { display: none; }  /* en computadora ese botón ya está en el menú, siempre a la vista */
+
+  /* Menú encogido: quedan los íconos; el nombre sigue para el lector de pantalla y sale al pasar el ratón */
+  body.menu-chico[data-menu="lado"] { --lat: 72px; }
+  body.menu-chico[data-menu="lado"] :is(.lateral-marca > div, .menu .txt, .lat-nuevo .txt, .usuario-txt) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body.menu-chico[data-menu="lado"] :is(.sub-abre, .sub, .ico-flecha) { display: none !important; }
+  body.menu-chico[data-menu="lado"] .lateral-marca { padding-inline: 17px; }
+  body.menu-chico[data-menu="lado"] .lat-encoger .ico { transform: none; }
+  body.menu-chico[data-menu="lado"] .lat-nuevo { padding: 0; }
+  body.menu-chico[data-menu="lado"] .menu a { justify-content: center; padding: 8px 0; }
+  body.menu-chico[data-menu="lado"] .menu-tit { height: 1px; padding: 0; margin: 9px 8px; background: var(--borde); overflow: hidden; color: transparent; }
+  body.menu-chico[data-menu="lado"] .globo { position: absolute; right: -2px; top: -1px; font-size: 11.5px; padding: 0 5px; }
+  body.menu-chico[data-menu="lado"] .usuario-btn { padding: 8px; background: none; }
+
+  /* Capturista: todo en una barra de arriba */
+  body[data-menu="arriba"] { --lat: 0px; --pegado: 64px; --cabeza: 116px; }
+  body[data-menu="arriba"] .lateral { position: sticky; inset: 0 auto auto 0; width: auto; height: 64px; flex-direction: row; align-items: center; gap: 18px; padding: 0 28px; border-right: 0; border-bottom: 1px solid var(--borde); transition: none; }
+  body[data-menu="arriba"] :is(.lat-encoger, .menu-tit, .sub-abre, .sub, .lateral-marca::after) { display: none; }
+  body[data-menu="arriba"] .lateral-marca { padding: 0; flex: none; }
+  body[data-menu="arriba"] .lateral-marca::after { content: none; }
+  body[data-menu="arriba"] .menu { display: flex; align-self: stretch; align-items: stretch; gap: 2px; padding: 0; overflow: auto hidden; }
+  body[data-menu="arriba"] .menu ul, body[data-menu="arriba"] .menu li { display: flex; align-items: stretch; gap: 2px; }
+  body[data-menu="arriba"] .menu a { margin: 0; padding: 0 11px; gap: 8px; border-radius: 0; white-space: nowrap; }
+  body[data-menu="arriba"] .menu a .ico { width: 17px; height: 17px; }
+  body[data-menu="arriba"] .menu a.activa { background: none; }
+  body[data-menu="arriba"] .menu a.activa::before { left: 10px; right: 10px; top: auto; bottom: 0; width: auto; height: 4px; border-radius: 4px 4px 0 0; }
+  body[data-menu="arriba"] .globo { margin-left: 0; }
+  body[data-menu="arriba"] .lat-nuevo { order: 1; margin: 0; }
+  body[data-menu="arriba"] .lateral-pie { order: 2; padding: 0; border: 0; flex: none; }
+  body[data-menu="arriba"] .usuario-menu { left: auto; right: 0; top: calc(100% + 8px); bottom: auto; }
+  body[data-menu="arriba"] .usuario-btn { background: none; padding: 5px 8px; }
+  body[data-menu="arriba"] .usuario-btn > .ico-flecha .ico { transform: rotate(90deg); }
+  /* El título ya no va pegado arriba: es el encabezado de la hoja */
+  body[data-menu="arriba"] #cuentaBarra { display: none; }
+  body[data-menu="arriba"] .barra { position: static; min-height: 52px; padding-block: 8px; border-bottom: 0; }
+  body[data-menu="arriba"] .barra-titulo { flex-direction: row; align-items: baseline; gap: 12px; width: 100%; max-width: 1224px; margin: 0 auto; }
+  body[data-menu="arriba"][data-vista="mapa"] .barra-titulo { max-width: none; }
+}
+@media (min-width: 861px) and (max-width: 1359px) {
+  body[data-menu="arriba"] :is(.usuario-txt, .ico-flecha, .menu a .ico) { display: none; }
+  body[data-menu="arriba"] .lateral { gap: 12px; padding: 0 16px; }
+}
+@media (min-width: 861px) and (max-width: 1060px) {
+  body[data-menu="arriba"] :is(.lateral-marca > div, .lat-nuevo .txt) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+@media (max-width: 860px) {
+  .lateral { display: none; }
+  .principal { margin-left: 0; }
+  .cuenta .usuario-btn { flex-direction: row-reverse; background: none; padding: 3px; min-height: 0; }
+  .cuenta .usuario-rol { font-weight: 600; color: inherit; }
+  .cuenta :is(.usuario-nombre, .ico-flecha) { display: none; }
+  .cuenta .usuario-menu { left: auto; right: 0; top: calc(100% + 8px); bottom: auto; }
+  .abajo { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--tinta); z-index: 900; overflow-x: auto; padding-bottom: env(safe-area-inset-bottom); }
+  .abajo a { flex: 1 0 52px; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 9px 0 8px; color: rgba(255,255,255,.72); text-decoration: none; font-size: 11px; font-weight: 600; }
+  .abajo a.activa { color: var(--senal); box-shadow: inset 0 3px 0 var(--senal); }
+  .abajo .ico { width: 21px; height: 21px; }
+}
+@media (prefers-reduced-motion: reduce) { .lateral, .principal, .sub-abre .ico { transition: none; } }

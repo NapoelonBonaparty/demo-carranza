@@ -29,11 +29,11 @@
 .chips button span { font-weight: 500; opacity: .75; font-variant-numeric: tabular-nums; margin-left: 2px; }
 
 /* ---------- Directorio por sección ---------- */
-.gs-saltos { position: sticky; top: 68px; z-index: 15; display: flex; gap: 2px; overflow-x: auto; background: #fff; padding: 8px 0; border-bottom: 1px solid var(--borde); margin-bottom: 10px; }
+.gs-saltos { position: sticky; top: var(--pegado); z-index: 15; display: flex; gap: 2px; overflow-x: auto; background: #fff; padding: 8px 0; border-bottom: 1px solid var(--borde); margin-bottom: 10px; }
 .gs-saltos button { flex: 1 0 34px; min-height: 34px; border: 0; background: none; border-radius: 6px; font-weight: 650; font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--texto-2); }
 .gs-saltos button:hover { background: var(--acento-suave); color: var(--acento-osc); }
 .gs { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 28px; border-top: 2px solid var(--texto); padding: 12px 0 0; margin-bottom: 30px; }
-.gs header { display: flex; gap: 12px; align-items: flex-start; align-self: start; position: sticky; top: 130px; }
+.gs header { display: flex; gap: 12px; align-items: flex-start; align-self: start; position: sticky; top: calc(var(--pegado) + 62px); }
 .gs header strong { font-size: 44px; font-weight: 780; font-stretch: 72%; line-height: .86; color: var(--acento); font-variant-numeric: tabular-nums; }
 .gs header h3 { font-size: 17px; font-weight: 720; font-stretch: 94%; }
 .gs header p { margin: 3px 0 0; font-size: 13.5px; color: var(--texto-2); line-height: 1.3; }

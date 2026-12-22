@@ -66,8 +66,8 @@
 .punto.ok { background: var(--ok); }
 
 /* ---------- Mapa ---------- */
-.vista.vista-mapa { max-width: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) 370px; grid-template-rows: minmax(0, 1fr); height: calc(100vh - 68px); flex: none; }
-.mapa-caja { position: relative; min-height: 0; }
+.vista.vista-mapa { max-width: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr) 370px; grid-template-rows: minmax(0, 1fr); height: calc(100vh - var(--cabeza)); flex: none; }
+.mapa-caja { position: relative; min-height: 0; isolation: isolate; }  /* sus capas no tapan los menús del sistema */
 .mapa-l { position: absolute; inset: 0; background: #e8ecf3; }
 .mapa-controles { position: absolute; top: 12px; left: 56px; right: 12px; z-index: 500; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; pointer-events: none; }
 .mapa-controles > * { pointer-events: auto; }

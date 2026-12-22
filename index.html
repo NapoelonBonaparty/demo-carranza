@@ -10,13 +10,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/base.css?v=26">
-<link rel="stylesheet" href="css/login.css?v=26">
-<link rel="stylesheet" href="css/vistas.css?v=26">
-<link rel="stylesheet" href="css/tablero.css?v=26">
-<link rel="stylesheet" href="css/ubicar.css?v=26">
-<link rel="stylesheet" href="css/grupos.css?v=26">
-<link rel="stylesheet" href="css/apoyos.css?v=26">
+<link rel="stylesheet" href="css/base.css?v=27">
+<link rel="stylesheet" href="css/menu.css?v=27">
+<link rel="stylesheet" href="css/login.css?v=27">
+<link rel="stylesheet" href="css/vistas.css?v=27">
+<link rel="stylesheet" href="css/tablero.css?v=27">
+<link rel="stylesheet" href="css/ubicar.css?v=27">
+<link rel="stylesheet" href="css/grupos.css?v=27">
+<link rel="stylesheet" href="css/apoyos.css?v=27">
 </head>
 <body>
 
@@ -68,23 +69,23 @@
       <button class="btn btn-primario btn-grande" type="submit">
         <span data-ico="lock"></span> Entrar
       </button>
-      <p class="pie-entrada">Los nombres y cifras de esta demo son ficticios.<br>Desarrollado por <b>Nodo Cero Digital</b></p>
+      <p class="pie-entrada">Desarrollado por <b>Nodo Cero Digital</b></p>
     </form>
   </main>
 </div>
 
 <!-- ============ SISTEMA ============ -->
 <div id="sistema" class="sistema" hidden>
-  <nav class="lateral" aria-label="Menú principal">
+  <aside class="lateral" id="lateral">
     <div class="lateral-marca">
       <span class="logo" aria-hidden="true"></span>
       <div><strong class="js-marca">Red Territorial</strong><small>V. Carranza, Chiapas</small></div>
+      <button type="button" class="lat-encoger" id="btnEncoger" aria-controls="lateral" aria-expanded="true" aria-label="Encoger el menú"><span data-ico="chevron"></span></button>
     </div>
-    <ul id="menu" class="menu"></ul>
-    <div class="lateral-pie">
-      <span class="pildora-demo">Demostración con datos ficticios</span>
-    </div>
-  </nav>
+    <button type="button" class="btn btn-primario lat-nuevo" id="btnNuevo" title="Registrar persona"><span data-ico="userPlus"></span><span class="txt">Registrar persona</span></button>
+    <nav id="menu" class="menu" aria-label="Menú principal"></nav>
+    <div class="lateral-pie" id="cuentaMenu"></div>
+  </aside>
 
   <div class="principal">
     <header class="barra">
@@ -92,15 +93,17 @@
         <h1 id="tituloVista">Inicio</h1>
         <span class="barra-sub" id="subVista"></span>
       </div>
-      <div class="barra-usuario">
-        <span class="rol-chip" id="rolChip">Administrador</span>
-        <button class="usuario-btn" id="usuarioBtn" aria-haspopup="true" aria-expanded="false">
-          <span class="avatar" id="avatar">DA</span>
-          <span class="usuario-nombre" id="usuarioNombre">Demo Administrador</span>
-        </button>
-        <div class="usuario-menu" id="usuarioMenu" hidden>
-          <button data-accion="cambiar"><span data-ico="refresh"></span> Cambiar de cuenta</button>
-          <button data-accion="salir"><span data-ico="logout"></span> Salir</button>
+      <div id="cuentaBarra">
+        <div class="cuenta" id="cuenta">
+          <button type="button" class="usuario-btn" id="usuarioBtn" aria-haspopup="true" aria-expanded="false" title="Su cuenta">
+            <span class="avatar" id="avatar" aria-hidden="true">DA</span>
+            <span class="usuario-txt"><span class="usuario-nombre" id="usuarioNombre">Demo Administrador</span><span class="usuario-rol" id="rolChip">Administrador</span></span>
+            <span class="ico-flecha" data-ico="chevron"></span>
+          </button>
+          <div class="usuario-menu" id="usuarioMenu" hidden>
+            <button type="button" data-accion="cambiar"><span data-ico="refresh"></span> Cambiar de cuenta</button>
+            <button type="button" data-accion="salir"><span data-ico="logout"></span> Salir</button>
+          </div>
         </div>
       </div>
     </header>
@@ -114,26 +117,27 @@
 <div id="avisos" class="avisos" aria-live="polite"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/geo-carranza.js?v=26"></script>
-<script src="js/calles-carranza.js?v=26"></script>
-<script src="js/iconos.js?v=26"></script>
-<script src="js/catalogos.js?v=26"></script>
-<script src="js/datos.js?v=26"></script>
-<script src="js/red.js?v=26"></script>
-<script src="js/app.js?v=26"></script>
-<script src="js/tablero.js?v=26"></script>
-<script src="js/ubicar.js?v=26"></script>
-<script src="js/v-inicio.js?v=26"></script>
-<script src="js/v-mapa.js?v=26"></script>
-<script src="js/v-personas.js?v=26"></script>
-<script src="js/ficha-persona.js?v=26"></script>
-<script src="js/grupo-ventanas.js?v=26"></script>
-<script src="js/grupo-detalle.js?v=26"></script>
-<script src="js/v-grupos.js?v=26"></script>
-<script src="js/v-movimientos.js?v=26"></script>
-<script src="js/apoyo-ventanas.js?v=26"></script>
-<script src="js/v-apoyos.js?v=26"></script>
-<script src="js/v-ajustes.js?v=26"></script>
+<script src="js/geo-carranza.js?v=27"></script>
+<script src="js/calles-carranza.js?v=27"></script>
+<script src="js/iconos.js?v=27"></script>
+<script src="js/catalogos.js?v=27"></script>
+<script src="js/datos.js?v=27"></script>
+<script src="js/red.js?v=27"></script>
+<script src="js/app.js?v=27"></script>
+<script src="js/menu.js?v=27"></script>
+<script src="js/tablero.js?v=27"></script>
+<script src="js/ubicar.js?v=27"></script>
+<script src="js/v-inicio.js?v=27"></script>
+<script src="js/v-mapa.js?v=27"></script>
+<script src="js/v-personas.js?v=27"></script>
+<script src="js/ficha-persona.js?v=27"></script>
+<script src="js/grupo-ventanas.js?v=27"></script>
+<script src="js/grupo-detalle.js?v=27"></script>
+<script src="js/v-grupos.js?v=27"></script>
+<script src="js/v-movimientos.js?v=27"></script>
+<script src="js/apoyo-ventanas.js?v=27"></script>
+<script src="js/v-apoyos.js?v=27"></script>
+<script src="js/v-ajustes.js?v=27"></script>
 <script>App.arrancar();</script>
 </body>
 </html>

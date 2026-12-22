@@ -1,4 +1,4 @@
-// Arranque, entrada, menú, rutas (#/vista), ventanas y avisos. Cada pantalla vive en su js/v-*.js.
+// Arranque, entrada, rutas (#/vista), ventanas y avisos. Cada pantalla vive en su js/v-*.js.
 (function () {
   var D = window.Datos;
   var COLORES = {
@@ -7,15 +7,6 @@
     azul: { nombre: 'Azul', hex: '#1d4ed8' }, naranja: { nombre: 'Naranja', hex: '#c2410c' },
     turquesa: { nombre: 'Turquesa', hex: '#0f766e' }
   };
-  var MENU = [
-    { id: 'inicio', titulo: 'Inicio', ico: 'home' },
-    { id: 'mapa', titulo: 'Mapa', ico: 'map' },
-    { id: 'personas', titulo: 'Personas', ico: 'users' },
-    { id: 'grupos', titulo: 'Grupos', ico: 'folderPlus' },
-    { id: 'movimientos', titulo: 'Movimientos', corto: 'Movim.', ico: 'activity' },
-    { id: 'apoyos', titulo: 'Apoyos', ico: 'gift' },
-    { id: 'ajustes', titulo: 'Ajustes', ico: 'sliders', soloAdmin: true }
-  ];
   var $ = function (s, r) { return (r || document).querySelector(s); };
 
   var App = window.App = {
@@ -83,7 +74,6 @@
       $('#usuarioNombre').textContent = App.usuario.nombre;
       $('#avatar').textContent = App.usuario.nombre.split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2);
       $('#rolChip').textContent = App.esAdmin() ? 'Administrador' : 'Capturista';
-      $('#rolChip').className = 'rol-chip ' + (App.esAdmin() ? 'es-admin' : 'es-capt');
       App.pintarMenu();
       if (!silencioso) location.hash = '#/inicio';
       App.mostrar();
@@ -94,35 +84,7 @@
       App.cerrarVista(); App.usuario = null; history.replaceState(null, '', location.pathname); App.verEntrada();
     },
 
-    // ---------- Sistema ----------
-    prepararSistema: function () {
-      var btn = $('#usuarioBtn'), menu = $('#usuarioMenu');
-      btn.addEventListener('click', function (e) {
-        e.stopPropagation(); menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden));
-      });
-      document.addEventListener('click', function () { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); });
-      menu.addEventListener('click', function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.accion === 'salir') App.salir();
-        if (b.dataset.accion === 'cambiar') App.entrar(App.esAdmin() ? 'capturista' : 'admin');
-      });
-    },
-    pintarMenu: function () {
-      var items = MENU.filter(function (m) { return !m.soloAdmin || App.esAdmin(); });
-      $('#menu').innerHTML = items.map(function (m) {
-        return '<li><a href="#/' + m.id + '" data-vista="' + m.id + '">' + ico(m.ico) + '<span>' + m.titulo + '</span>' +
-          (m.id === 'apoyos' ? '<b class="globo" id="globoApoyos" hidden></b>' : '') + '</a></li>';
-      }).join('');
-      $('#menuAbajo').innerHTML = items.map(function (m) {
-        return '<a href="#/' + m.id + '" data-vista="' + m.id + '">' + ico(m.ico) + '<span>' + (m.corto || m.titulo) + '</span></a>';
-      }).join('');
-      App.actualizarGlobo();
-    },
-    actualizarGlobo: function () {
-      var g = $('#globoApoyos'); if (!g) return;
-      var n = D.db.apoyos.filter(function (a) { return a.estado === 'pendiente' && (App.esAdmin() || a.por === App.usuario.id); }).length;
-      g.textContent = n; g.hidden = !n;
-    },
+    // ---------- Sistema ---------- (el menú y la cuenta viven en js/menu.js)
     ruta: function () {
       var h = (location.hash || '#/inicio').slice(2).split('?');
       var partes = h[0].split('/'), q = {};
@@ -133,13 +95,10 @@
     cerrarVista: function () { if (App.actual && App.actual.salir) App.actual.salir(); App.actual = null; },
     mostrar: function () {
       if (!App.usuario) return;
-      var r = App.ruta(), def = MENU.filter(function (m) { return m.id === r.vista; })[0];
+      var r = App.ruta(), def = App.MENU.filter(function (m) { return m.id === r.vista; })[0];
       if (!def || !App.vistas[r.vista] || (def.soloAdmin && !App.esAdmin())) { location.hash = '#/inicio'; return; }
       App.cerrarVista();
-      document.querySelectorAll('[data-vista]').forEach(function (a) {
-        var si = a.dataset.vista === r.vista; a.classList.toggle('activa', si);
-        if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      });
+      App.marcarMenu(r.vista);
       document.body.dataset.vista = r.vista;
       $('#tituloVista').textContent = def.titulo; $('#subVista').textContent = '';
       var y = window.scrollY, el = $('#vista'); el.innerHTML = ''; el.className = 'vista vista-' + r.vista + (App.conservar ? ' quieto' : '');
