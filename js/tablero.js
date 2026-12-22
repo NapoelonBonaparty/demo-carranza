@@ -9,8 +9,6 @@
     puntos.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); });
     return [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
   }
-  // La sección enfocada ocupa buena parte del mapita, sea chica (cabecera) o grande (rancherías).
-  function margenDe(anillo) { var b = cajaDe(anillo); return Math.max(b[2] - b[0], b[3] - b[1]) * 0.22; }
   function proyector(b, W, H, pad) {
     var k = Math.cos(((b[0] + b[2]) / 2) * Math.PI / 180), w = (b[3] - b[1]) * k, h = b[2] - b[0];
     var s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h), ox = (W - w * s) / 2, oy = (H - h * s) / 2;
@@ -26,19 +24,19 @@
       : 'color-mix(in oklab, var(--acento) ' + Math.round(100 - (t - 0.5) * 180) + '%, var(--senal))';
   };
 
-  // op: { W, H, valores: {id: 0..1}, titulos: {id: texto}, enfoque: id de sección, punto: [lat, lng], pueblos: true }
+  // op: { W, H, valores: {id: 0..1}, titulos: {id: texto}, marca: id de sección, punto: [lat, lng], pueblos: true }
   App.mapaSvg = function (op) {
-    var W = op.W || 420, H = op.H || 300, foco = op.enfoque && D.seccion[op.enfoque];
-    var b = foco ? cajaDe(foco.anillos[0], margenDe(foco.anillos[0])) : cajaDe(G.municipio, 0), pr = proyector(b, W, H, foco ? 2 : 8);
-    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="mapa-svg' + (foco ? ' enfocado' : '') + '" role="img" aria-label="' +
-      (foco ? 'Ubicación en la sección ' + foco.id : 'Mapa del municipio por sección') + '">';
+    var W = op.W || 420, H = op.H || 300, foco = op.marca && D.seccion[op.marca];
+    var pr = proyector(cajaDe(G.municipio, 0), W, H, foco ? 5 : 8);
+    var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="mapa-svg' + (foco ? ' marcado' : '') + '" role="img" aria-label="' +
+      (foco ? 'Dónde queda la sección ' + foco.id + ' en el municipio' : 'Mapa del municipio por sección') + '">';
     G.secciones.forEach(function (s, i) {
       var v = op.valores ? op.valores[s.id] : 0;
       h += '<path class="sec' + (foco && s.id === foco.id ? ' esta' : '') + '" data-sec="' + s.id + '" d="' + s.anillos.map(function (a) { return camino(a, pr); }).join('') + '"' +
         (op.valores ? ' style="fill:' + App.tono(v) + ';animation-delay:' + (1 + i * 0.04).toFixed(2) + 's"' : '') + '>' +
         (op.titulos ? '<title>' + App.esc(op.titulos[s.id]) + '</title>' : '') + '</path>';
     });
-    if (!foco) h += '<path class="contorno" d="' + camino(G.municipio, pr) + '"/>';
+    h += '<path class="contorno" d="' + camino(G.municipio, pr) + '"/>';
     if (op.pueblos) G.localidades.filter(function (l) { return /Venustiano|Pujiltic|Aguacatenango/.test(l.nombre); }).forEach(function (l) {
       var q = pr([l.lat, l.lng]), cab = l.tipo === 'cabecera';
       h += '<circle class="onda" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="6"/><circle class="pueblo" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3"/>' +
@@ -46,7 +44,7 @@
     });
     if (op.punto) {
       var q = pr(op.punto);
-      h += '<circle class="onda" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="7"/><circle class="punto" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4"/>';
+      h += '<circle class="punto" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4"/>';
     }
     return h + '</svg>';
   };

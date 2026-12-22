@@ -1,6 +1,6 @@
 // Personas: buscador, ficha de cada persona, alta de personas nuevas y cambios de grupo (con su movimiento).
 (function () {
-  var D = window.Datos, G = window.GEO_CARRANZA;
+  var D = window.Datos;
   var POR_PAGINA = 40, filtros = null;
 
   // Cambiar a alguien de grupo deja su huella en Movimientos.
@@ -54,13 +54,9 @@
         if (!v('nombre') || !v('ap1')) { err.textContent = 'Escriba al menos el nombre y el primer apellido.'; err.hidden = false; return false; }
         if (v('edad') && !(+v('edad') >= 18 && +v('edad') <= 110 && /^\d+$/.test(v('edad')))) { err.textContent = 'La edad debe ser un número entre 18 y 110.'; err.hidden = false; return false; }
         if (v('tel') && !/^\d{10}$/.test(v('tel'))) { err.textContent = 'El teléfono debe tener 10 números.'; err.hidden = false; return false; }
-        var s = D.seccion[v('seccion')], b = D.caja(s), lat = s.lat, lng = s.lng;
-        for (var k = 0; k < 60; k++) {
-          var la = b[0] + Math.random() * (b[2] - b[0]), ln = b[1] + Math.random() * (b[3] - b[1]);
-          if (D.dentroSeccion(la, ln, s)) { lat = +la.toFixed(5); lng = +ln.toFixed(5); break; }
-        }
         var p = { id: D.nuevoId('p'), nombre: v('nombre'), ap1: v('ap1'), ap2: v('ap2'), sexo: v('sexo'), edad: +v('edad') || null,
-          tel: v('tel'), ine: f.elements.ine.checked, dom: v('dom'), ocu: v('ocu'), rol: v('rol'), aviso: f.elements.aviso.checked, reu: [0, 0], seccion: s.id, grupo: null, lat: lat, lng: lng, alta: Date.now(), por: App.usuario.id };
+          tel: v('tel'), ine: f.elements.ine.checked, dom: v('dom'), ocu: v('ocu'), rol: v('rol'), aviso: f.elements.aviso.checked, reu: [0, 0], seccion: v('seccion'), grupo: null, alta: Date.now(), por: App.usuario.id };
+        D.junto(p); p.aprox = true;  // hasta que se marque su casa en el mapa de su ficha
         D.db.personas.push(p); D.porId[p.id] = p;
         if (v('grupo')) App.cambiarGrupo(p, v('grupo'));
         else D.mov({ tipo: 'registro', persona: p.id, por: App.usuario.id, seccion: p.seccion });
@@ -82,7 +78,7 @@
         '<option value="apoyo">Con apoyo</option><option value="noine">Sin INE</option>' + (A.esAdmin() ? '' : '<option value="mias">Registradas por mí</option>') + '</select>' +
         '<button class="btn btn-primario" id="pNueva" aria-label="Registrar persona">' + ico('userPlus') + '<span>Registrar persona</span></button></div>' +
         '<p class="conteo" id="pConteo"></p><div class="tabla-caja"><table class="tabla"><thead><tr><th>Nombre</th><th>Sección</th><th class="ocultar-cel">Grupo</th>' +
-        '<th class="ocultar-cel">INE</th><th class="ocultar-cel">Registro</th></tr></thead><tbody id="pFilas"></tbody></table></div>' +
+        '<th class="ocultar-cel">INE</th><th class="ocultar-cel">Registro</th><th>Mapa</th></tr></thead><tbody id="pFilas"></tbody></table></div>' +
         '<button class="btn btn-secundario btn-mas" id="pMas" hidden>Ver más</button>';
 
       var conApoyo = {}; D.db.apoyos.forEach(function (a) { if (a.estado === 'entregado') conApoyo[a.persona] = 1; });
@@ -109,8 +105,8 @@
             '<small class="solo-cel">' + (g ? A.esc(g.nombre) : 'Sin grupo') + '</small></span></td><td>' + p.seccion + '</td>' +
             '<td class="ocultar-cel">' + (g ? A.esc(g.nombre) : '<span class="suave">Sin grupo</span>') + '</td>' +
             '<td class="ocultar-cel">' + (p.ine ? '<span class="punto ok" title="Con INE"></span>Sí' : '<span class="punto"></span>No') + '</td>' +
-            '<td class="ocultar-cel">' + A.hace(p.alta) + '</td></tr>';
-        }).join('') || '<tr><td colspan="5" class="vacio">No hay personas con ese filtro.</td></tr>';
+            '<td class="ocultar-cel">' + A.hace(p.alta) + '</td><td><a class="btn-icono" href="#/mapa?persona=' + p.id + '" aria-label="Ubicar a ' + A.esc(D.nombre(p)) + ' en el mapa" title="Ubicar en el mapa">' + ico('pin') + '</a></td></tr>';
+        }).join('') || '<tr><td colspan="6" class="vacio">No hay personas con ese filtro.</td></tr>';
         el.querySelector('#pMas').hidden = vis.length >= lista.length;
       };
       el.querySelector('#pBuscar').value = f.texto; el.querySelector('#pEstado').value = f.estado;
@@ -122,7 +118,7 @@
       el.querySelector('#pEstado').addEventListener('change', function (e) { f.estado = e.target.value; f.pagina = 1; pintar(); });
       el.querySelector('#pMas').addEventListener('click', function () { f.pagina++; pintar(); });
       el.querySelector('#pNueva').addEventListener('click', function () { App.nuevaPersona({ seccion: f.seccion || undefined }); });
-      var abrir = function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) App.fichaPersona(tr.dataset.id); };
+      var abrir = function (e) { if (e.target.closest('a')) return; var tr = e.target.closest('tr[data-id]'); if (tr) App.fichaPersona(tr.dataset.id); };
       el.querySelector('#pFilas').addEventListener('click', abrir);
       el.querySelector('#pFilas').addEventListener('keydown', function (e) { if (e.key === 'Enter') abrir(e); });
       A.sub(f.seccion ? 'Sección ' + f.seccion + ' · ' + D.seccion[f.seccion].nombre : 'Todo el municipio');

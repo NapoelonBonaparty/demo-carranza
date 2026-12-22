@@ -156,7 +156,7 @@
         }).join('') + '</footer>' : '') + '</div>';
       capa.hidden = false; document.body.classList.add('con-modal');
       pintarIconos(capa);
-      var cerrar = function () { capa.hidden = true; capa.innerHTML = ''; document.body.classList.remove('con-modal'); document.removeEventListener('keydown', tecla); };
+      var cerrar = function () { if (op.alCerrar) op.alCerrar(); capa.hidden = true; capa.innerHTML = ''; document.body.classList.remove('con-modal'); document.removeEventListener('keydown', tecla); };
       var tecla = function (e) { if (e.key === 'Escape') cerrar(); };
       document.addEventListener('keydown', tecla);
       capa.onclick = function (e) {

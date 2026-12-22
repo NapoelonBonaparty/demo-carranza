@@ -28,7 +28,7 @@
         '<article class="tarjeta acerca"><h3>Sobre esta demostración</h3><ul>' +
         '<li>Funciona sin internet y sin base de datos: lo que se captura se guarda solo en este navegador.</li>' +
         '<li>Personas, grupos y apoyos son ficticios.</li>' +
-        '<li>El contorno del municipio y las localidades vienen de OpenStreetMap. Las secciones son de ejemplo: en el sistema final se cargan las oficiales del INE.</li>' +
+        '<li>El contorno del municipio, las localidades y las calles vienen de OpenStreetMap; el lugar de cada persona es inventado. Las secciones son de ejemplo: en el sistema final se cargan las oficiales del INE.</li>' +
         '<li>El fondo del mapa (calles y satélite) sí necesita internet.</li></ul></article>';
 
       var color = aj.color, txtMeta = function () {

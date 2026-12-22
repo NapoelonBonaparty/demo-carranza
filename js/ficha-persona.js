@@ -1,4 +1,4 @@
-// Ficha de una persona: expediente con su papel en la red, mapita de su sección, cifras, pestañas y línea de tiempo.
+// Ficha de una persona: expediente con su papel en la red, mapa con su ubicación, cifras, pestañas y línea de tiempo.
 (function () {
   var D = window.Datos;
 
@@ -26,18 +26,18 @@
     var quien = p.invito && D.porId[p.invito], dias = Math.max(0, Math.floor((Date.now() - p.alta) / D.DIA));
     var reu = p.reu || [0, 0], esResp = g && g.responsable === p.id, n = g ? D.integrantes(g.id).length : 0;
     var chip = function (clase, icono, texto) { return '<span class="chip ' + clase + '">' + (icono ? ico(icono) : '') + texto + '</span>'; };
+    var ubic = null;  // el mapa de la ficha, mientras está abierta
     var cifra = function (v, t) { return '<div><strong>' + v + '</strong><small>' + t + '</small></div>'; };
 
     A.modal({
       titulo: 'Expediente · Sección ' + s.id, clase: 'modal-ficha ficha-exp', sinFoco: true,
-      html: '<header class="fp-cab"><span class="fp-av' + (p.aviso ? ' firmado' : '') + '" aria-hidden="true">' + p.nombre[0] + p.ap1[0] + '</span>' +
+      html: '<div class="fp-hoja"><header class="fp-cab"><span class="fp-av' + (p.aviso ? ' firmado' : '') + '" aria-hidden="true">' + p.nombre[0] + p.ap1[0] + '</span>' +
         '<div><h3>' + A.esc(D.nombre(p)) + '</h3><p>' + (mujer ? 'Mujer' : 'Hombre') + (p.edad ? ', ' + p.edad + ' años' : '') + (p.ocu ? ' · ' + A.esc(p.ocu) : '') +
         ' · Sección ' + s.id + ' · ' + A.esc(s.nombre) + '</p><div class="fp-chips">' +
         chip('ac', 'shield', D.rol(p)) + (esResp ? chip('ac2', 'target', 'Responsable de grupo') : '') +
         (p.ine ? chip('ok', 'idcard', 'INE vigente') : chip('aviso', 'idcard', 'Falta su INE')) +
         (p.aviso === false ? chip('aviso', 'clipboard', 'Falta firmar el aviso de privacidad') : chip('ok', 'check', 'Aviso de privacidad firmado')) + '</div></div>' +
-        '<a class="fp-mini" href="#/mapa?seccion=' + s.id + '" title="Ver la sección ' + s.id + ' en el mapa">' + A.mapaSvg({ W: 150, H: 110, enfoque: s.id, punto: [p.lat, p.lng] }) +
-        '<span>Sección ' + s.id + '</span></a></header>' +
+        '</header>' +
         '<div class="fp-tira">' + cifra(recibidos, recibidos === 1 ? 'apoyo recibido' : 'apoyos recibidos') + cifra(A.num(dias), dias === 1 ? 'día en la red' : 'días en la red') +
         cifra(invitados.length, invitados.length === 1 ? 'persona que invitó' : 'personas que invitó') +
         '<div><strong>' + reu[0] + ' <span>de ' + reu[1] + '</span></strong><small>reuniones</small></div></div>' +
@@ -64,8 +64,12 @@
         '<section class="fp-panel" data-panel="apo" hidden>' + (ap.length ? '<ul class="lista-apoyos">' + ap.map(function (a) {
           return '<li><span class="estado e-' + a.estado + '">' + a.estado + '</span>' + a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) + '<small>' + a.folio + ' · ' + A.fecha(a.fecha) + '</small></li>';
         }).join('') + '</ul>' : '<p class="suave">Todavía no recibe apoyos.</p>') + '</section>' +
-        '<section class="fp-panel" data-panel="his" hidden>' + linea(p) + '</section>',
+        '<section class="fp-panel" data-panel="his" hidden>' + linea(p) + '</section></div>' +
+        '<aside class="fp-mapa"><div class="fm"></div><a class="fm-donde" href="#/mapa?persona=' + p.id + '" title="Ver en el mapa del municipio">' +
+        A.mapaSvg({ W: 150, H: 104, marca: s.id, punto: [p.lat, p.lng] }) + '<span>Ver en el municipio</span></a></aside>',
+      alCerrar: function () { if (ubic) { ubic.quitar(); ubic = null; } },
       alAbrir: function (m, cerrar) {
+        ubic = App.mapaFicha(m.querySelector('.fm'), p, function (otra) { cerrar(); App.fichaPersona(otra); });
         m.addEventListener('click', function (e) {
           var t = e.target.closest('[data-tab]');
           if (t) {
@@ -80,8 +84,12 @@
       acciones: [
         { texto: A.esAdmin() ? 'Entregar apoyo' : 'Pedir apoyo', ico: 'gift', accion: function (m, cerrar) { cerrar(); App.formApoyo(p.id); return false; } },
         { texto: 'Guardar cambios', clase: 'btn-primario', ico: 'check', accion: function (m) {
-          var nuevo = m.querySelector('#fichaGrupo').value || null;
-          if (nuevo === (p.grupo || null)) { A.aviso('No hubo cambios'); return; }
+          var nuevo = m.querySelector('#fichaGrupo').value || null, lugar = ubic && ubic.punto();
+          if (lugar) { p.lat = lugar.lat; p.lng = lugar.lng; p.aprox = false; }
+          if (nuevo === (p.grupo || null)) {
+            if (!lugar) { A.aviso('No hubo cambios'); return; }
+            A.aviso('Ubicación guardada', 'ok'); A.refrescar(); return;
+          }
           if (esResp) g.responsable = null;
           App.cambiarGrupo(p, nuevo, m.querySelector('#fichaNota').value.trim());
           A.aviso(nuevo ? 'Grupo actualizado: ' + D.porId[nuevo].nombre : 'Salió de su grupo', 'ok');

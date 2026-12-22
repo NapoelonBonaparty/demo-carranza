@@ -16,6 +16,11 @@ apoyos son inventados (semilla fija: siempre salen los mismos).
   (entrada, menú, rutas, ventanas), `js/tablero.js` (parte de arriba de Inicio y mapitas SVG), `js/ficha-persona.js`
   (expediente de cada persona), `js/v-*.js` (una pantalla cada uno), `css/` (base, entrada, pantallas y tablero),
   `vendor/leaflet` 1.9.4 (huella SRI verificada). Letra Archivo de Google Fonts (sin internet usa la del sistema).
+- **Ubicar personas** (`js/ubicar.js`, `css/ubicar.css`): mapa de la ficha, alfiler, buscador del Mapa y enlace a Google
+  Maps. Cada persona de ejemplo cae junto a una calle real (`js/calles-carranza.js`, lo arma `herramientas/hacer-calles.cjs`);
+  «Mover punto» en la ficha la corrige. Para quitar un mapa use `App.quitarMapa`, no `mapa.remove()`.
+- **Mismos números en todos lados:** `generar()` en `js/datos.js` usa una semilla por sección. No gaste números al azar
+  «solo si» algo depende de la hora, o cada aparato enseñará cifras distintas.
 - **Colores:** todo sale de `--acento` (color de campaña, en Ajustes; petróleo de fábrica): `--tinta` es el fondo oscuro del
   menú y el tablero, `--senal` el claro que resalta y `--chispa` lo nuevo o pendiente (`css/base.css`). No ponga colores
   fijos en las pantallas. Un color nuevo debe dar contraste de 4.5 o más con texto blanco.

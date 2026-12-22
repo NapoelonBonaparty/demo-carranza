@@ -3,7 +3,7 @@
 (function () {
   var G = window.GEO_CARRANZA, C = window.CATALOGOS;
   var CLAVE = 'rt-carranza-v2', VERSION = 2;
-  var DIA = 86400000;
+  var DIA = 86400000, SEMILLA = 2027;
 
   var USUARIOS = [
     { id: 'admin', nombre: 'Demo Administrador', rol: 'admin', usuario: 'demo.admin' },
@@ -49,6 +49,17 @@
     }); });
     return b;
   }
+  // Lugar de ejemplo junto a una calle real de la sección. Siempre el mismo para la misma persona.
+  function junto(p) {
+    var h = 7; for (var i = 0; i < p.id.length; i++) h = Math.imul(h, 31) + p.id.charCodeAt(i) | 0;
+    var r = azar(h), tramos = window.CALLES_CARRANZA[p.seccion], total = 0;
+    var peso = tramos.map(function (t) { return total += Math.sqrt(t[2] * t[2] + t[3] * t[3]); });
+    var x = r() * total, t = tramos[peso.findIndex(function (v) { return v >= x; })] || tramos[0];
+    var a = 0.08 + r() * 0.84, n = Math.sqrt(t[2] * t[2] + t[3] * t[3]) || 1, lado = (r() < 0.5 ? -1 : 1) * (9 + r() * 8);  // de 9 a 17 m del centro de la calle
+    var lat = (t[0] + t[2] * a + t[3] / n * lado) / 1e5, lng = (t[1] + t[3] * a - t[2] / n * lado) / 1e5;
+    if (!dentroSeccion(lat, lng, D.seccion[p.seccion])) { lat = t[0] / 1e5; lng = t[1] / 1e5; }
+    p.lat = +lat.toFixed(5); p.lng = +lng.toFixed(5);
+  }
   function corto(s) {
     return s.nombre.replace('Cabecera ', 'Carranza ').replace('Periferia de la cabecera', 'Periferia Carranza')
       .replace('San Francisco (El Calvito)', 'El Calvito').replace('San Francisco Pujiltic', 'Pujiltic');
@@ -64,7 +75,9 @@
   }
 
   function generar() {
-    var r = azar(2027);
+    // Los números deben salir iguales en cualquier aparato y a cualquier hora: cada sección tiene su propia semilla y
+    // ninguna cuenta gasta un número al azar «solo si» algo depende del reloj.
+    var r = azar(SEMILLA);
     var hoy = Date.now();
     var elegir = function (arr) { return arr[Math.floor(r() * arr.length)]; };
     var normal = function () { return Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(2 * Math.PI * r()); };
@@ -89,15 +102,18 @@
       var x = r();
       return x < 0.28 ? 'capturista' : x < 0.52 ? 'u3' : x < 0.74 ? 'u4' : x < 0.9 ? 'u5' : 'admin';
     }
-    function antesDeHoy(t) { return t < hoy - 1800000 ? t : hoy - Math.floor((0.5 + r() * 40) * 3600000); }
+    function antesDeHoy(t) { var z = r(); return t < hoy - 1800000 ? t : hoy - Math.floor((0.5 + z * 40) * 3600000); }
     function fechaAlta() {  // en horario de trabajo: de 8 de la mañana a 7 de la noche
-      var d = new Date(hoy - Math.floor(Math.pow(r(), 1.1) * 120 * DIA));
-      d.setHours(8 + Math.floor(r() * 11), Math.floor(r() * 60), 0, 0);
-      return d.getTime() > hoy ? d.getTime() - DIA : d.getTime();
+      var dias = Math.floor(Math.pow(r(), 1.1) * 120), parte = r(), abre = new Date(hoy);
+      if (abre.getHours() < 9) abre = new Date(hoy - DIA);  // muy temprano, lo último es de ayer
+      abre.setHours(8, 0, 0, 0);
+      var largo = dias ? 11 * 3600000 : Math.min(11 * 3600000, hoy - abre.getTime() - 60000);
+      return Math.floor((abre.getTime() - dias * DIA + parte * largo) / 60000) * 60000;
     }
 
     // Cada sección: su lista nominal y cuánto lleva contra la meta (del 10 % al 55 % del 60 %).
     G.secciones.forEach(function (s) {
+      r = azar(SEMILLA + 101 * s.id);
       var ln = Math.round(baseLista(s) * (0.85 + r() * 0.3));
       db.ln[s.id] = ln;
       var n = Math.round(ln * 0.6 * (0.1 + Math.pow(r(), 1.2) * 0.45));
@@ -120,7 +136,8 @@
       gente.sort(function (a, b) { return a.alta - b.alta; });
       var promotores = [];
       gente.forEach(function (p) {
-        if (promotores.length && r() < 0.6) p.invito = elegir(promotores).id;
+        var invitada = r() < 0.6, x = r();
+        if (promotores.length && invitada) p.invito = promotores[Math.floor(x * promotores.length)].id;
         if (p.rol !== 'simpatizante') promotores.push(p);
         var total = Math.min(8, 1 + Math.floor((hoy - p.alta) / DIA / 10));
         p.reu = [Math.round(total * (0.3 + r() * 0.7)), total];
@@ -204,7 +221,7 @@
 
   // ---------- Almacén ----------
   var D = window.Datos = {
-    USUARIOS: USUARIOS, DIA: DIA, dentroSeccion: dentroSeccion, caja: caja, corto: corto,
+    USUARIOS: USUARIOS, DIA: DIA, dentroSeccion: dentroSeccion, junto: junto, corto: corto,
     db: null,
     cargar: function () {
       try { localStorage.removeItem('rt-carranza-v1'); D.db = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { D.db = null; }
@@ -213,6 +230,8 @@
       var aj = D.db.ajustes;
       if (!aj.imagen) { if (aj.color === 'indigo') aj.color = 'petroleo'; aj.imagen = 2; D.guardar(); }
       D.indexar();
+      // Lugares 2 (21-dic-2026): las personas pasan de un punto al azar a uno junto a una calle.
+      if (aj.lugares !== 2) { D.db.personas.forEach(junto); aj.lugares = 2; D.guardar(); }
       return D.db;
     },
     guardar: function () {
@@ -222,7 +241,7 @@
       var aj = D.db && D.db.ajustes;
       D.db = generar();
       if (aj) { D.db.ajustes.color = aj.color; D.db.ajustes.marca = aj.marca; D.db.ajustes.metaPct = aj.metaPct || 60; }
-      D.guardar(); D.indexar();
+      D.indexar(); D.db.personas.forEach(junto); D.db.ajustes.lugares = 2; D.guardar();
     },
     indexar: function () {
       D.porId = {};

@@ -1,14 +1,8 @@
-// Mapa: secciones pintadas por avance, localidades, personas como puntos y la ficha de cada sección.
+// Mapa: secciones pintadas por avance, localidades, la gente del padrón como puntos y el panel de cada sección o persona.
 (function () {
   var D = window.Datos, G = window.GEO_CARRANZA;
-  var mapa = null, capaSec = null, capaLoc = null, capaPer = null, capaBase = null, capaNombres = null;
-  var estado = { pinta: 'avance', loc: true, per: false, base: 'calles' };
-  var ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-  var BASES = {  // fondos de Esri: no piden llave; solo necesitan internet
-    calles: [ESRI + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', 'Mapa &copy; Esri, HERE, Garmin, &copy; colaboradores de OpenStreetMap'],
-    satelite: [ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imágenes &copy; Esri, Maxar, Earthstar Geographics']
-  };
-  var NOMBRES_SAT = ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}';
+  var mapa = null, capaSec = null, capaLoc = null, capaPer = null, capaBase = null;
+  var estado = { pinta: 'avance', loc: true, per: false, base: 'calles', elegida: false };
   var PINTA = { avance: 'Avance', enGrupo: 'En grupos', personas: 'Registradas', apoyos: 'Apoyos' };
 
   function valor(x) { return x[estado.pinta]; }
@@ -58,8 +52,8 @@
       var A = window.App, color = A.colorHex();
       A.sub('Venustiano Carranza, Chiapas');
       el.innerHTML = '<div class="mapa-caja"><div id="mapaL" class="mapa-l" aria-label="Mapa del municipio"></div>' +
-        '<div class="mapa-controles">' +
-        '<div class="segmentos" role="group" aria-label="Pintar secciones por">' + Object.keys(PINTA).map(function (k) {
+        '<div class="mapa-controles"><div class="busca-mapa" id="buscaMapa"></div>' +
+        '<div class="segmentos pinta-sec" role="group" aria-label="Pintar secciones por">' + Object.keys(PINTA).map(function (k) {
           return '<button data-pinta="' + k + '" aria-pressed="' + (estado.pinta === k) + '">' + PINTA[k] + '</button>'; }).join('') + '</div>' +
         '<div class="segmentos" role="group" aria-label="Fondo del mapa"><button data-base="calles" aria-pressed="' + (estado.base === 'calles') + '">Mapa</button>' +
         '<button data-base="satelite" aria-pressed="' + (estado.base === 'satelite') + '">Satélite</button></div>' +
@@ -70,36 +64,53 @@
 
       var st = D.statsSeccion(), panel = el.querySelector('#panelMapa');
       mapa = L.map(el.querySelector('#mapaL'), { zoomControl: true, attributionControl: true, preferCanvas: true, zoomSnap: 0.25 });
-      var base = function () {
+      var base = function (tipo) {
+        if (tipo) estado.base = tipo;
+        el.querySelectorAll('[data-base]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.base === estado.base)); });
         if (capaBase) mapa.removeLayer(capaBase);
-        if (capaNombres) { mapa.removeLayer(capaNombres); capaNombres = null; }
-        capaBase = L.tileLayer(BASES[estado.base][0], { attribution: BASES[estado.base][1], maxZoom: 18 }).addTo(mapa);
-        if (estado.base === 'satelite') capaNombres = L.tileLayer(NOMBRES_SAT, { maxZoom: 18, opacity: 0.9 }).addTo(mapa);
-        capaBase.bringToBack();
+        capaBase = A.fondoMapa(estado.base).addTo(mapa);
       };
       base();
       L.polygon(G.municipio, { color: '#15191a', weight: 3, fill: false, dashArray: '8 6', interactive: false }).addTo(mapa);
 
-      var max = 1, seleccion = null;
+      var max = 1, seleccion = null, persona = null, marca = null, marco = null, radio = 3;
+      var direccion = function (q) { history.replaceState(null, '', '#/mapa' + (q || '')); };  // al guardar algo, el mapa vuelve al mismo lugar
+      var todo = function () { mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] }); };
       var pintar = function () {
         max = Math.max.apply(null, G.secciones.map(function (s) { return valor(st[s.id]); }).concat([1]));
         capaSec.eachLayer(function (ly) {
-          var v = valor(st[ly.seccion.id]) / max, sel = seleccion === ly.seccion.id;
-          ly.setStyle({ fillColor: color, fillOpacity: (estado.base === 'satelite' ? 0.05 : 0.1) + (estado.base === 'satelite' ? 0.4 : 0.55) * v, color: sel ? '#15191a' : '#fff', weight: sel ? 3.5 : 1.4 });
-          if (sel) ly.bringToFront();
+          var v = valor(st[ly.seccion.id]) / max, sat = estado.base === 'satelite';
+          ly.setStyle({ fillColor: color, fillOpacity: persona ? 0.06 : (sat ? 0.05 : 0.1) + (sat ? 0.4 : 0.55) * v });
         });
+        // El marco de la sección elegida va aparte para no tapar los puntos de la gente.
+        if (marco) { mapa.removeLayer(marco); marco = null; }
+        if (seleccion) marco = L.polygon(D.seccion[seleccion].anillos, { color: estado.base === 'satelite' ? '#fff' : '#15191a', weight: 3.5, fill: false, interactive: false }).addTo(mapa);
         el.querySelector('#leyenda').innerHTML = '<small>' + (estado.pinta === 'avance' ? 'Avance a la meta' : PINTA[estado.pinta]) + ' por sección</small><div class="ley-barra" style="--c:' + color + '"></div>' +
-          '<div class="ley-num"><span>0</span><span>' + A.num(max) + (estado.pinta === 'avance' ? ' %' : '') + '</span></div>';
+          '<div class="ley-num"><span>0</span><span>' + A.num(max) + (estado.pinta === 'avance' ? ' %' : '') + '</span></div>' +
+          (estado.per ? '<p class="ley-gente" style="--c:' + color + '"><span class="lleno">En un grupo</span><span>Sin grupo</span></p>' : '');
+      };
+      var soltar = function () {
+        if (persona && !estado.elegida) base('calles');
+        persona = null; el.classList.remove('con-persona'); if (marca) { mapa.removeLayer(marca); marca = null; }
       };
       var verMunicipio = function () {
-        seleccion = null; pintar(); panel.innerHTML = panelMunicipio(st); pintarIconos(panel);
+        soltar(); seleccion = null; pintar(); panel.innerHTML = panelMunicipio(st); pintarIconos(panel); direccion(); busca.poner('');
         el.classList.remove('con-seccion');
       };
       var verSeccion = function (id, mover) {
         var ly = capas[id]; if (!ly) return;
-        seleccion = id; pintar(); panel.innerHTML = panelSeccion(ly.seccion, st); pintarIconos(panel); panel.scrollTop = 0;
+        soltar(); seleccion = id; pintar(); panel.innerHTML = panelSeccion(ly.seccion, st); pintarIconos(panel); panel.scrollTop = 0; direccion('?seccion=' + id); busca.poner('');
         el.classList.add('con-seccion');
         if (mover) mapa.fitBounds(ly.getBounds(), { padding: [30, 30], maxZoom: 15 });
+      };
+      var verPersona = function (p, mover) {
+        soltar(); persona = p; seleccion = p.seccion; el.classList.add('con-persona');
+        if (!estado.elegida) base('satelite');  // de cerca se reconocen mejor las casas
+        verGente(true); pintar();
+        marca = A.alfiler(p).addTo(mapa).on('click', function () { App.fichaPersona(p.id); });
+        panel.innerHTML = A.panelPersona(p); pintarIconos(panel); panel.scrollTop = 0; el.classList.add('con-seccion');
+        direccion('?persona=' + p.id); busca.poner(D.nombre(p));
+        if (mover) mapa.setView([p.lat, p.lng], Math.max(17, mapa.getZoom()));
       };
 
       var capas = {};
@@ -135,42 +146,59 @@
       var ponerPersonas = function () {
         capaPer.clearLayers();
         D.db.personas.forEach(function (p) {
-          L.circleMarker([p.lat, p.lng], { radius: 3, weight: 0, fillColor: p.grupo ? color : '#64748b', fillOpacity: 0.85 })
-            .bindTooltip(A.esc(D.nombre(p)) + (p.grupo ? '<br>' + A.esc(D.porId[p.grupo].nombre) : '<br>Sin grupo')).addTo(capaPer);
+          var c = L.circleMarker([p.lat, p.lng], A.estiloPunto(p, radio)); c.persona = p;
+          c.bindTooltip(A.esc(D.nombre(p)) + (p.grupo ? '<br>' + A.esc(D.porId[p.grupo].nombre) : '<br>Sin grupo'))
+            .on('click', function (e) { L.DomEvent.stopPropagation(e); verPersona(p, false); }).addTo(capaPer);
         });
       };
+      var verGente = function (si) {
+        estado.per = si; el.querySelector('[data-capa="per"]').checked = si;
+        if (si && !capaPer.getLayers().length) ponerPersonas();
+        si ? capaPer.addTo(mapa) : mapa.removeLayer(capaPer);
+      };
+      // De cerca, los puntos crecen para poder tocarlos con el dedo.
+      mapa.on('zoomend', function () {
+        var z = mapa.getZoom(), r = z >= 15 ? 6.5 : z >= 13 ? 4.5 : 3;
+        if (r === radio) return;
+        radio = r; capaPer.eachLayer(function (c) { var e = A.estiloPunto(c.persona, r); c.setStyle(e); c.setRadius(r); });
+      });
       if (estado.loc) capaLoc.addTo(mapa);
-      if (estado.per) { ponerPersonas(); capaPer.addTo(mapa); }
+      if (estado.per) verGente(true);
+      var busca = A.buscadorMapa(el.querySelector('#buscaMapa'), function (p) { verPersona(p, true); });
 
-      mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] });
+      todo();
+      var este = mapa;
       setTimeout(function () {  // ya con su tamaño final, se vuelve a encuadrar
-        if (!mapa) return;
+        if (mapa !== este) return;
         mapa.invalidateSize();
-        if (seleccion) mapa.fitBounds(capas[seleccion].getBounds(), { padding: [30, 30], maxZoom: 15 });
-        else mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] });
+        if (persona) mapa.setView([persona.lat, persona.lng], 17);
+        else if (seleccion) mapa.fitBounds(capas[seleccion].getBounds(), { padding: [30, 30], maxZoom: 15 });
+        else todo();
       }, 120);
 
       el.querySelector('.mapa-controles').addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return;
         if (b.dataset.pinta) estado.pinta = b.dataset.pinta;
-        if (b.dataset.base) { estado.base = b.dataset.base; base(); }
-        b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        seleccion ? verSeccion(seleccion) : verMunicipio();
+        if (b.dataset.pinta) b.parentNode.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        if (b.dataset.base) { estado.elegida = true; base(b.dataset.base); }
+        persona ? pintar() : seleccion ? verSeccion(seleccion) : verMunicipio();
       });
       el.querySelector('.mapa-controles').addEventListener('change', function (e) {
         var c = e.target.dataset.capa; if (!c) return;
-        estado[c] = e.target.checked;
-        var capa = c === 'loc' ? capaLoc : capaPer;
-        if (c === 'per' && e.target.checked && !capaPer.getLayers().length) ponerPersonas();
-        e.target.checked ? capa.addTo(mapa) : mapa.removeLayer(capa);
+        if (c === 'per') { verGente(e.target.checked); return pintar(); }
+        estado.loc = e.target.checked;
+        estado.loc ? capaLoc.addTo(mapa) : mapa.removeLayer(capaLoc);
       });
       panel.addEventListener('click', function (e) {
         var b = e.target.closest('[data-sec]'); if (b) return verSeccion(b.dataset.sec, true);
-        if (e.target.closest('[data-volver]')) { verMunicipio(); mapa.fitBounds(L.polygon(G.municipio).getBounds(), { padding: [10, 10] }); }
+        var q = e.target.closest('[data-persona]'); if (q) return verPersona(D.porId[q.dataset.persona], true);
+        var f = e.target.closest('[data-ficha]'); if (f) return App.fichaPersona(f.dataset.ficha);
+        if (e.target.closest('[data-volver]')) { verMunicipio(); todo(); }
       });
 
-      ruta.q.seccion ? verSeccion(ruta.q.seccion, true) : verMunicipio();
+      if (D.porId[ruta.q.persona]) verPersona(D.porId[ruta.q.persona], true);
+      else ruta.q.seccion ? verSeccion(ruta.q.seccion, true) : verMunicipio();
     },
-    salir: function () { if (mapa) { mapa.remove(); mapa = null; capaBase = null; capaNombres = null; } }
+    salir: function () { if (mapa) { App.quitarMapa(mapa); mapa = null; capaBase = null; } }
   };
 })();
