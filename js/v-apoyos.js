@@ -88,7 +88,7 @@
       el.innerHTML = '<div class="herramientas fin"><button class="btn btn-primario" id="aNuevo">' + ico('gift') + (admin ? 'Entregar apoyo' : 'Pedir apoyo') + '</button></div>' +
         '<div class="bodega">' + D.db.tipos.map(function (t) {
           var total = t.existencia + (dados[t.id] || 0), bajo = t.existencia < total * 0.15;
-          return '<div class="bod' + (bajo ? ' bajo' : '') + '"><span class="bod-ico">' + ico('package') + '</span><b>' + A.esc(t.nombre) + '</b>' +
+          return '<div class="bod' + (bajo ? ' bajo' : '') + '"><b>' + A.esc(t.nombre) + '</b>' +
             '<strong>' + A.num(t.existencia) + '</strong><small>en bodega · ' + A.num(dados[t.id] || 0) + ' entregados</small>' +
             '<span class="barra-av"><span style="width:' + A.pct(t.existencia, total) + '%"></span></span></div>';
         }).join('') + '</div>' +

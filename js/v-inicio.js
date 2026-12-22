@@ -35,9 +35,9 @@
     if (orden === 'avance') lista.sort(function (a, b) { return st[b.id].avance - st[a.id].avance; });
     return lista.map(function (s) {
       var x = st[s.id];
-      return '<tr data-sec="' + s.id + '" tabindex="0"><td><b>' + s.id + '</b> ' + A.esc(s.nombre) + '</td><td class="num ocultar-cel">' + A.num(x.ln) + '</td>' +
-        '<td class="num">' + A.num(x.meta) + '</td><td class="num">' + A.num(x.personas) + '</td>' +
-        '<td><span class="av"><span class="barra-av"><span style="width:' + Math.min(100, x.avance) + '%;background:' + App.tono(x.avance / 60) + '"></span></span><b>' + x.avance + ' %</b></span></td></tr>';
+      return '<tr data-sec="' + s.id + '" tabindex="0"><td><b>' + s.id + '</b> ' + A.esc(s.nombre) + '<small class="solo-cel">' + A.num(x.personas) + ' de ' + A.num(x.meta) + '</small></td><td class="num ocultar-cel">' + A.num(x.ln) + '</td>' +
+        '<td class="num ocultar-cel">' + A.num(x.meta) + '</td><td class="num ocultar-cel">' + A.num(x.personas) + '</td>' +
+        '<td><span class="av"><span class="barra-av"><span style="width:' + Math.min(100, x.avance) + '%"></span></span><b>' + x.avance + ' %</b></span></td></tr>';
     }).join('');
   }
 
@@ -59,6 +59,7 @@
         dias.push({ d: new Date(ini), n: personas.filter(function (p) { return p.alta >= ini && p.alta < fin; }).length });
       }
       var maxD = Math.max.apply(null, dias.map(function (x) { return x.n; }).concat([1]));
+      var mejorDia = dias.reduce(function (a, b) { return b.n > a.n ? b : a; }), suma = dias.reduce(function (t, x) { return t + x.n; }, 0);
       var porTipo = db.tipos.map(function (t) {
         return { t: t, n: entregados.filter(function (a) { return a.tipo === t.id; }).reduce(function (s, a) { return s + a.cantidad; }, 0) };
       }).sort(function (a, b) { return b.n - a.n; });
@@ -72,21 +73,22 @@
         grupos: grupos.length, entregados: entregados.length, pendientes: pendientes.length, st: st, mejor: mejor }) +
 
         '<div class="rejilla-2">' +
-        '<article class="tarjeta"><h3>Registros de los últimos 14 días</h3><div class="columnas" role="img" aria-label="Registros por día">' +
-        dias.map(function (x) {
-          return '<div class="col" title="' + x.n + ' el ' + A.fecha(x.d) + '"><span class="c-num">' + (x.n || '') + '</span><span class="c-val" style="height:' + Math.max(3, x.n * 100 / maxD) + '%"></span>' +
+        '<article class="tarjeta t-registros"><h3>Registros de los últimos 14 días</h3><p class="bajada">' + A.num(suma) + ' en total' +
+        (mejorDia.n ? '. El mejor día fue el ' + mejorDia.d.toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' }) + ', con ' + mejorDia.n : '') + '.</p><div class="columnas" role="img" aria-label="Registros por día">' +
+        dias.map(function (x, i) {
+          return '<div class="col' + (x === mejorDia && x.n ? ' mejor' : '') + '" title="' + x.n + ' el ' + A.fecha(x.d) + '"><span class="c-area"><span class="c-val" style="height:' + (x.n * 100 / maxD).toFixed(1) + '%;animation-delay:' + (i * 0.03).toFixed(2) + 's"><span class="c-num">' + (x.n || '') + '</span></span></span>' +
             '<span class="c-et">' + x.d.getDate() + '</span></div>';
         }).join('') + '</div></article>' +
-        '<article class="tarjeta"><h3>Últimos movimientos</h3><ul class="movs compacto">' + (movs.slice(0, 6).map(window.filaMov).join('') || '<li class="vacio">Sin movimientos todavía.</li>') + '</ul>' +
+        '<article class="tarjeta"><h3>Últimos movimientos</h3><ul class="movs compacto">' + (movs.slice(0, 5).map(window.filaMov).join('') || '<li class="vacio">Sin movimientos todavía.</li>') + '</ul>' +
         '<a class="enlace" href="#/movimientos">Ver todos los movimientos' + ico('chevron') + '</a></article></div>' +
 
         '<article class="tarjeta avance-sec"><div class="t-cab"><div><h3>Avance por sección</h3><p class="suave">La meta de cada sección es el ' + D.metaPct() +
         ' % de su lista nominal (cifras de ejemplo).' + (admin ? ' <a href="#/ajustes">Cambiar el porcentaje</a>' : '') + '</p></div>' +
         '<div class="segmentos" role="group" aria-label="Ordenar"><button data-orden="avance" aria-pressed="' + (orden === 'avance') + '">Por avance</button>' +
         '<button data-orden="numero" aria-pressed="' + (orden === 'numero') + '">Por número</button></div></div>' +
-        '<div class="tabla-caja"><table class="tabla tabla-avance"><thead><tr><th>Sección</th><th class="num ocultar-cel">Lista nominal</th><th class="num">Meta</th><th class="num">Registradas</th><th>Avance</th></tr></thead>' +
-        '<tbody>' + filasAvance(st) + '</tbody><tfoot><tr><td>Municipio</td><td class="num ocultar-cel">' + A.num(tot.ln) + '</td><td class="num">' + A.num(tot.meta) + '</td>' +
-        '<td class="num">' + A.num(tot.personas) + '</td><td><b>' + A.pct(tot.personas, tot.meta) + ' %</b></td></tr></tfoot></table></div></article>' +
+        '<div class="tabla-caja"><table class="tabla tabla-avance"><thead><tr><th>Sección</th><th class="num ocultar-cel">Lista nominal</th><th class="num ocultar-cel">Meta</th><th class="num ocultar-cel">Registradas</th><th>Avance</th></tr></thead>' +
+        '<tbody>' + filasAvance(st) + '</tbody><tfoot><tr><td>Municipio<small class="solo-cel">' + A.num(tot.personas) + ' de ' + A.num(tot.meta) + '</small></td><td class="num ocultar-cel">' + A.num(tot.ln) + '</td><td class="num ocultar-cel">' + A.num(tot.meta) + '</td>' +
+        '<td class="num ocultar-cel">' + A.num(tot.personas) + '</td><td><span class="av"><span class="barra-av"><span style="width:' + Math.min(100, A.pct(tot.personas, tot.meta)) + '%"></span></span><b>' + A.pct(tot.personas, tot.meta) + ' %</b></span></td></tr></tfoot></table></div></article>' +
 
         '<article class="tarjeta"><h3>Apoyos entregados por tipo</h3>' +
         barras(porTipo.map(function (o) {

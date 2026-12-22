@@ -151,9 +151,9 @@
         el.querySelector('#gLista').innerHTML = lista.map(function (o) {
           var g = o.g, resp = D.porId[g.responsable], pc = Math.round(o.p * 100);
           return '<a class="grupo-tarjeta" href="#/grupos/' + g.id + '"><div class="gt-cab"><span class="gt-sec">Sección ' + g.seccion + '</span>' +
-            (pc >= 100 ? '<span class="et et-ok">Meta cumplida</span>' : pc < 40 ? '<span class="et et-aviso">Atrasado</span>' : '') + '</div>' +
-            '<h3>' + A.esc(g.nombre) + '</h3><p class="suave">' + (resp ? 'Resp.: ' + A.esc(resp.nombre + ' ' + resp.ap1) : 'Sin responsable') + '</p>' +
-            '<div class="gt-av"><span class="barra-av"><span style="width:' + Math.min(100, pc) + '%"></span></span><b>' + o.n + '/' + g.meta + '</b></div></a>';
+            (pc >= 100 ? '<span class="et et-ok">' + ico('check') + 'Meta cumplida</span>' : pc < 40 ? '<span class="et et-aviso">Atrasado</span>' : '') + '</div>' +
+            '<h3>' + A.esc(g.nombre) + '</h3><p class="suave">' + (resp ? 'Responsable: ' + A.esc(resp.nombre + ' ' + resp.ap1) : 'Sin responsable') + '</p>' +
+            '<span class="gt-num">' + o.n + ' <small>de ' + g.meta + ' integrantes</small></span><span class="barra-av"><span style="width:' + Math.min(100, pc) + '%"></span></span></a>';
         }).join('') || '<p class="vacio">No hay grupos con ese filtro.</p>';
       };
       el.querySelector('#gBuscar').value = f.texto; el.querySelector('#gOrden').value = f.orden;

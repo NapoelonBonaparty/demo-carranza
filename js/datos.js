@@ -71,7 +71,7 @@
     var id = 0, nuevoId = function (p) { return p + (++id).toString(36); };
     var db = { version: VERSION, creado: new Date(hoy).toISOString(), personas: [], grupos: [], apoyos: [], movs: [], ln: {},
       tipos: JSON.parse(JSON.stringify(TIPOS_APOYO)),
-      ajustes: { marca: 'Red Territorial', color: 'indigo', metaPct: 60 } };
+      ajustes: { marca: 'Red Territorial', color: 'petroleo', metaPct: 60, imagen: 2 } };
 
     function punto(s, centros) {
       var b = caja(s);
@@ -209,6 +209,9 @@
     cargar: function () {
       try { localStorage.removeItem('rt-carranza-v1'); D.db = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { D.db = null; }
       if (!D.db || D.db.version !== VERSION) { D.db = generar(); D.guardar(); }
+      // Imagen 2 (21-dic-2026): quien traía el índigo de fábrica pasa al petróleo; un color elegido a mano se respeta.
+      var aj = D.db.ajustes;
+      if (!aj.imagen) { if (aj.color === 'indigo') aj.color = 'petroleo'; aj.imagen = 2; D.guardar(); }
       D.indexar();
       return D.db;
     },

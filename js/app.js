@@ -2,9 +2,9 @@
 (function () {
   var D = window.Datos;
   var COLORES = {
-    indigo: { nombre: 'Índigo', hex: '#4f46e5' }, guinda: { nombre: 'Guinda', hex: '#8a1538' },
+    petroleo: { nombre: 'Petróleo', hex: '#0d5566' }, indigo: { nombre: 'Índigo', hex: '#4338ca' }, guinda: { nombre: 'Guinda', hex: '#8a1538' },
     verde: { nombre: 'Verde', hex: '#15803d' }, rojo: { nombre: 'Rojo', hex: '#c81e1e' },
-    azul: { nombre: 'Azul', hex: '#1d4ed8' }, naranja: { nombre: 'Naranja', hex: '#d9480f' },
+    azul: { nombre: 'Azul', hex: '#1d4ed8' }, naranja: { nombre: 'Naranja', hex: '#c2410c' },
     turquesa: { nombre: 'Turquesa', hex: '#0f766e' }
   };
   var MENU = [
@@ -35,12 +35,14 @@
     },
 
     aplicarTema: function () {
-      var aj = D.db.ajustes, c = (COLORES[aj.color] || COLORES.indigo).hex;
+      var aj = D.db.ajustes, c = App.colorHex();
       document.documentElement.style.setProperty('--acento', c);
+      // La barra del navegador en el celular toma el mismo tono oscuro que el menú.
+      $('meta[name=theme-color]').content = '#' + [1, 3, 5].map(function (i) { return Math.round(parseInt(c.substr(i, 2), 16) * 0.55).toString(16).padStart(2, '0'); }).join('');
       document.querySelectorAll('.js-marca').forEach(function (el) { el.textContent = aj.marca; });
       document.title = aj.marca + ' · Venustiano Carranza (demo)';
     },
-    colorHex: function () { return (COLORES[D.db.ajustes.color] || COLORES.indigo).hex; },
+    colorHex: function () { return (COLORES[D.db.ajustes.color] || COLORES.petroleo).hex; },
 
     // ---------- Entrada ----------
     verEntrada: function () {
@@ -132,8 +134,9 @@
         var si = a.dataset.vista === r.vista; a.classList.toggle('activa', si);
         if (si) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       });
+      document.body.dataset.vista = r.vista;
       $('#tituloVista').textContent = def.titulo; $('#subVista').textContent = '';
-      var y = window.scrollY, el = $('#vista'); el.innerHTML = ''; el.className = 'vista vista-' + r.vista;
+      var y = window.scrollY, el = $('#vista'); el.innerHTML = ''; el.className = 'vista vista-' + r.vista + (App.conservar ? ' quieto' : '');
       App.actual = App.vistas[r.vista];
       App.actual.render(el, r);
       pintarIconos(el);
@@ -223,16 +226,17 @@
       var xy = function (p) { return ((p[1] - b[1]) * k * esc).toFixed(1) + ',' + ((b[2] - p[0]) * esc).toFixed(1); };
       var camino = function (anillo) { return 'M' + anillo.map(xy).join('L') + 'Z'; };
       var s = '<svg viewBox="-20 -20 ' + (W + 40) + ' ' + (H + 40) + '" class="svg-mun' + (op.arte ? ' arte' : '') + '">';
-      s += '<path class="mun" d="' + camino(G.municipio) + '"/>';
+      var st = D.statsSeccion(), max = Math.max.apply(null, G.secciones.map(function (x) { return st[x.id].avance; }).concat([1]));
       G.secciones.forEach(function (sec, i) {
-        s += '<path class="sec" style="animation-delay:' + (i * 0.06).toFixed(2) + 's" d="' + sec.anillos.map(camino).join('') + '"/>';
+        s += '<path class="sec" style="fill:' + App.tono(st[sec.id].avance / max) + ';animation-delay:' + (i * 0.06).toFixed(2) + 's" d="' + sec.anillos.map(camino).join('') + '"/>';
       });
+      s += '<path class="mun" d="' + camino(G.municipio) + '"/>';
       G.localidades.forEach(function (l, i) {
         var c = xy([l.lat, l.lng]).split(',');
         s += '<circle class="loc" style="animation-delay:' + (1 + i * 0.15).toFixed(2) + 's" cx="' + c[0] + '" cy="' + c[1] + '" r="' + (l.tipo === 'cabecera' ? 11 : 7) + '"/>';
         if (op.arte && !/Nuevo Soyatitán|El Calvito/.test(l.nombre)) {
           var izq = /Pujiltic/.test(l.nombre);  // a la izquierda para no encimarse con Soyatitán
-          s += '<text x="' + (+c[0] + (izq ? -14 : 14)) + '" y="' + (+c[1] + 6) + '"' + (izq ? ' text-anchor="end"' : '') + '>' +
+          s += '<text x="' + (+c[0] + (izq ? -14 : 14)) + '" y="' + (+c[1] + (/Belisario/.test(l.nombre) ? -14 : 6)) + '"' + (izq ? ' text-anchor="end"' : '') + '>' +
             App.esc(l.nombre.replace('San Francisco Pujiltic', 'Pujiltic')) + '</text>';
         }
       });

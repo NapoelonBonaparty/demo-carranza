@@ -9,6 +9,8 @@
     puntos.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); });
     return [b[0] - m, b[1] - m, b[2] + m, b[3] + m];
   }
+  // La sección enfocada ocupa buena parte del mapita, sea chica (cabecera) o grande (rancherías).
+  function margenDe(anillo) { var b = cajaDe(anillo); return Math.max(b[2] - b[0], b[3] - b[1]) * 0.22; }
   function proyector(b, W, H, pad) {
     var k = Math.cos(((b[0] + b[2]) / 2) * Math.PI / 180), w = (b[3] - b[1]) * k, h = b[2] - b[0];
     var s = Math.min((W - 2 * pad) / w, (H - 2 * pad) / h), ox = (W - w * s) / 2, oy = (H - h * s) / 2;
@@ -20,14 +22,14 @@
   // Del oscuro (poco avance) al color de la campaña y luego al claro (lo más avanzado).
   App.tono = function (t) {
     t = Math.max(0, Math.min(1, t));
-    return t < 0.5 ? 'color-mix(in srgb, var(--acento) ' + Math.round(22 + t * 156) + '%, var(--tinta))'
-      : 'color-mix(in srgb, var(--acento) ' + Math.round(100 - (t - 0.5) * 110) + '%, #fff)';
+    return t < 0.5 ? 'color-mix(in oklab, var(--acento) ' + Math.round(35 + t * 130) + '%, var(--tinta))'
+      : 'color-mix(in oklab, var(--acento) ' + Math.round(100 - (t - 0.5) * 180) + '%, var(--senal))';
   };
 
   // op: { W, H, valores: {id: 0..1}, titulos: {id: texto}, enfoque: id de sección, punto: [lat, lng], pueblos: true }
   App.mapaSvg = function (op) {
     var W = op.W || 420, H = op.H || 300, foco = op.enfoque && D.seccion[op.enfoque];
-    var b = foco ? cajaDe(foco.anillos[0], 0.025) : cajaDe(G.municipio, 0), pr = proyector(b, W, H, foco ? 2 : 8);
+    var b = foco ? cajaDe(foco.anillos[0], margenDe(foco.anillos[0])) : cajaDe(G.municipio, 0), pr = proyector(b, W, H, foco ? 2 : 8);
     var h = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="mapa-svg' + (foco ? ' enfocado' : '') + '" role="img" aria-label="' +
       (foco ? 'Ubicación en la sección ' + foco.id : 'Mapa del municipio por sección') + '">';
     G.secciones.forEach(function (s, i) {
@@ -38,8 +40,9 @@
     });
     if (!foco) h += '<path class="contorno" d="' + camino(G.municipio, pr) + '"/>';
     if (op.pueblos) G.localidades.filter(function (l) { return /Venustiano|Pujiltic|Aguacatenango/.test(l.nombre); }).forEach(function (l) {
-      var q = pr([l.lat, l.lng]);
-      h += '<circle class="onda" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="6"/><circle class="pueblo" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="2.6"/>';
+      var q = pr([l.lat, l.lng]), cab = l.tipo === 'cabecera';
+      h += '<circle class="onda" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="6"/><circle class="pueblo" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3"/>' +
+        '<text x="' + (q[0] + (cab ? 8 : -8)).toFixed(1) + '" y="' + (q[1] + 4).toFixed(1) + '"' + (cab ? '' : ' text-anchor="end"') + '>' + App.esc(l.nombre.replace(/^(Venustiano|San Francisco) /, '')) + '</text>';
     });
     if (op.punto) {
       var q = pr(op.punto);
@@ -57,24 +60,22 @@
       titulos[s.id] = 'Sección ' + s.id + ' · ' + s.nombre + ': ' + A.num(x.personas) + ' de ' + A.num(x.meta) + ' (' + x.avance + ' %)';
     });
     var p = A.pct(c.personas, c.meta), faltan = c.meta - c.personas, mejor = c.mejor;
-    var fecha = new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
     var dato = function (titulo, valor, pie, clase) {
       return '<div' + (clase ? ' class="' + clase + '"' : '') + '><dt>' + titulo + '</dt><dd><span data-cuenta="' + valor + '">' + A.num(valor) + '</span><small>' + pie + '</small></dd></div>';
     };
     return '<section class="tablero" aria-label="Resumen">' +
-      '<p class="tb-ojo"><span class="vivo" aria-hidden="true"></span>' + (c.admin ? 'En vivo · ' : 'Su avance · ') + fecha + ' · Venustiano Carranza, Chiapas</p>' +
       '<div class="tb-izq"><p class="tb-saludo">' + c.saludo + ', ' + A.esc(c.nombre) + '.</p>' +
-      '<div class="tb-cifra"><strong data-cuenta="' + c.personas + '">' + A.num(c.personas) + '</strong><span>' + (c.admin ? 'personas<br>registradas' : 'personas<br>registradas por usted') +
-      ' · <em>+' + A.num(c.nuevas) + ' esta semana</em></span></div>' +
+      '<div class="tb-cifra"><strong data-cuenta="' + c.personas + '">' + A.num(c.personas) + '</strong><span>' + (c.admin ? 'personas<br>registradas' : 'personas que<br>usted registró') +
+      '<em>+' + A.num(c.nuevas) + ' esta semana</em></span></div>' +
       '<div class="tb-riel" data-p="' + Math.min(100, p) + '" role="progressbar" aria-label="Avance a la meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + p + '">' +
-      '<span class="lleno"></span><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b>' + p + ' %</b></div>' +
+      '<span class="lleno"><u style="width:' + Math.min(100, c.personas ? c.nuevas * 100 / c.personas : 0).toFixed(1) + '%"></u></span><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><b>' + p + ' %</b></div>' +
       '<p class="tb-meta">' + (c.admin ? 'Meta: <b>' + A.num(c.meta) + '</b> personas, el ' + D.metaPct() + ' % de la lista nominal (' + A.num(c.lista) + ').'
         : 'Su meta: <b>' + A.num(c.meta) + '</b> personas, la cuarta parte de la del municipio.') +
       (faltan > 0 ? ' Faltan <b>' + A.num(faltan) + '</b>.' : ' <b>¡Meta superada!</b>') + '</p>' +
       '<div class="tb-acc"><a class="btn b1" href="#/personas?nueva=1">' + ico('userPlus') + 'Registrar persona</a>' +
       '<a class="btn b2" href="#/apoyos?nuevo=1">' + ico('gift') + (c.admin ? 'Entregar apoyo' : 'Pedir apoyo') + '</a></div></div>' +
       '<figure class="tb-mapa">' + App.mapaSvg({ valores: valores, titulos: titulos, pueblos: true }) +
-      '<figcaption>Menos <span class="esc" aria-hidden="true"></span> Más avance por sección</figcaption></figure>' +
+      '<figcaption>Menos avance <span class="esc" aria-hidden="true"></span> Más avance</figcaption></figure>' +
       '<dl class="tb-tira">' +
       dato(c.admin ? 'En algún grupo' : 'Sus personas en grupo', c.enGrupo, A.pct(c.enGrupo, c.personas) + ' %') +
       dato(c.admin ? 'Grupos activos' : 'Grupos que armó', c.grupos, c.admin ? 'en ' + G.secciones.length + ' secciones' : 'de ' + D.db.grupos.length + ' en total') +

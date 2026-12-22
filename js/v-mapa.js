@@ -78,14 +78,14 @@
         capaBase.bringToBack();
       };
       base();
-      L.polygon(G.municipio, { color: '#0f1226', weight: 3, fill: false, dashArray: '8 6', interactive: false }).addTo(mapa);
+      L.polygon(G.municipio, { color: '#15191a', weight: 3, fill: false, dashArray: '8 6', interactive: false }).addTo(mapa);
 
       var max = 1, seleccion = null;
       var pintar = function () {
         max = Math.max.apply(null, G.secciones.map(function (s) { return valor(st[s.id]); }).concat([1]));
         capaSec.eachLayer(function (ly) {
           var v = valor(st[ly.seccion.id]) / max, sel = seleccion === ly.seccion.id;
-          ly.setStyle({ fillColor: color, fillOpacity: (estado.base === 'satelite' ? 0.05 : 0.1) + (estado.base === 'satelite' ? 0.4 : 0.55) * v, color: sel ? '#0f1226' : '#fff', weight: sel ? 3.5 : 1.4 });
+          ly.setStyle({ fillColor: color, fillOpacity: (estado.base === 'satelite' ? 0.05 : 0.1) + (estado.base === 'satelite' ? 0.4 : 0.55) * v, color: sel ? '#15191a' : '#fff', weight: sel ? 3.5 : 1.4 });
           if (sel) ly.bringToFront();
         });
         el.querySelector('#leyenda').innerHTML = '<small>' + (estado.pinta === 'avance' ? 'Avance a la meta' : PINTA[estado.pinta]) + ' por sección</small><div class="ley-barra" style="--c:' + color + '"></div>' +
@@ -127,7 +127,7 @@
       G.localidades.forEach(function (l) {
         var fijo = /Venustiano|Pujiltic|Aguacatenango/.test(l.nombre), izq = /Aguacatenango/.test(l.nombre);
         var dir = /Pujiltic/.test(l.nombre) ? 'bottom' : izq ? 'left' : 'right';
-        L.circleMarker([l.lat, l.lng], { radius: l.tipo === 'cabecera' ? 8 : 5.5, color: '#fff', weight: 2, fillColor: '#0f1226', fillOpacity: 1 })
+        L.circleMarker([l.lat, l.lng], { radius: l.tipo === 'cabecera' ? 8 : 5.5, color: '#fff', weight: 2, fillColor: '#15191a', fillOpacity: 1 })
           .bindTooltip(A.esc(fijo ? l.nombre.replace('San Francisco ', '') : l.nombre), { permanent: fijo, direction: dir, className: 'et-loc', offset: dir === 'bottom' ? [0, 6] : [izq ? -8 : 8, 0] })
           .addTo(capaLoc);
       });

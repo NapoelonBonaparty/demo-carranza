@@ -1,52 +1,52 @@
-/* Pantalla de entrada: arte con el mapa del municipio a la izquierda y la tarjeta de cuentas de prueba a la derecha. */
-.entrada { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; }
-.entrada-arte { background: radial-gradient(900px 520px at 18% 8%, color-mix(in srgb, var(--acento) 60%, #0f1226) 0%, #0f1226 62%), #0f1226; color: #fff; padding: 40px 48px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-.entrada-arte::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px); background-size: 22px 22px; pointer-events: none; }
-.entrada-marca { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+/* Pantalla de entrada: el municipio en grande a la izquierda y las cuentas de prueba a la derecha. */
+.entrada { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+.entrada-arte { background: var(--tinta); color: #fff; padding: 32px 48px 58px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.entrada-arte::after { content: ""; position: absolute; inset: auto 0 0 0; height: 14px; margin-bottom: 14px; background: color-mix(in oklab, var(--acento) 55%, var(--senal));
+  -webkit-mask: var(--greca) repeat-x 0 0 / 28px 14px; mask: var(--greca) repeat-x 0 0 / 28px 14px; }
+.entrada-marca { display: flex; align-items: center; gap: 12px; }
 .entrada-marca strong { display: block; font-size: 18px; }
-.entrada-marca small { color: #b4bad6; }
-.entrada-mapa { flex: 1; display: grid; place-items: center; padding: 20px 0; min-height: 260px; position: relative; z-index: 1; }
-.entrada-texto { position: relative; z-index: 1; }
-.entrada-texto h1 { font-size: clamp(24px, 2.5vw, 34px); font-weight: 700; letter-spacing: -.01em; max-width: 540px; }
-.entrada-texto ul { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; color: #d3d7ec; }
-.entrada-texto li { display: flex; align-items: center; gap: 10px; }
-.ico-in { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,.09); color: #fff; }
+.entrada-marca small { color: rgba(255,255,255,.7); font-size: 14px; }
+.entrada-mapa { flex: 1; display: grid; place-items: center; padding: 12px 0; min-height: 260px; }
+.entrada-texto h1 { font-size: clamp(32px, 3.5vw, 52px); font-weight: 780; font-stretch: 86%; line-height: 1.03; letter-spacing: -.015em; max-width: 15em; text-wrap: balance; }
+.entrada-texto p { margin: 12px 0 0; font-size: 17px; color: rgba(255,255,255,.78); max-width: 34em; }
 
-.svg-mun { width: 100%; max-width: 580px; height: auto; overflow: visible; }
-.svg-mun .mun { fill: rgba(255,255,255,.03); stroke: rgba(255,255,255,.6); stroke-width: 3; stroke-linejoin: round; }
-.svg-mun .sec { fill: color-mix(in srgb, var(--acento) 28%, transparent); stroke: rgba(255,255,255,.38); stroke-width: 1.5; stroke-linejoin: round; opacity: 0; animation: secIn .6s forwards; }
-.svg-mun .sec:nth-of-type(3n) { fill: color-mix(in srgb, var(--acento) 55%, transparent); }
-.svg-mun .sec:nth-of-type(4n+1) { fill: color-mix(in srgb, var(--acento) 40%, transparent); }
-.svg-mun .loc { fill: #fff; opacity: 0; animation: secIn .5s forwards; }
-.svg-mun text { fill: #e6e9f7; font-size: 24px; font-weight: 600; opacity: 0; animation: secIn .6s 2s forwards; paint-order: stroke; stroke: #0f1226; stroke-width: 5px; }
+.svg-mun { width: 100%; max-width: 680px; max-height: 58vh; height: auto; overflow: visible; }
+.svg-mun .mun { fill: none; stroke: var(--senal); stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 6000; stroke-dashoffset: 6000; animation: munTrazo 2.4s .1s cubic-bezier(.65,0,.35,1) forwards; }
+.svg-mun .sec { stroke: var(--tinta); stroke-width: 2.5; stroke-linejoin: round; opacity: 0; animation: secIn .6s forwards; }
+.svg-mun .loc { fill: #fff; stroke: var(--tinta); stroke-width: 3; opacity: 0; animation: secIn .5s forwards; }
+.svg-mun text { fill: #fff; font-size: 24px; font-weight: 650; opacity: 0; animation: secIn .6s 1.6s forwards; paint-order: stroke; stroke: var(--tinta); stroke-width: 7px; stroke-linejoin: round; }
 @keyframes secIn { to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .svg-mun * { animation: none !important; opacity: 1 !important; } }
+@keyframes munTrazo { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .svg-mun * { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; } }
 
-.entrada-panel { display: grid; place-items: center; padding: 32px 20px; background: var(--fondo); }
-.entrada-tarjeta { width: min(430px, 100%); background: #fff; border-radius: 22px; padding: 30px 28px; box-shadow: 0 20px 50px rgba(15,18,38,.10); border: 1px solid var(--borde); }
-.entrada-tarjeta h2 { font-size: 27px; margin: 14px 0 4px; }
-.sub { color: var(--texto-2); margin: 0 0 18px; }
-.roles { display: grid; gap: 10px; margin-bottom: 18px; }
-.rol { display: flex; align-items: center; gap: 14px; text-align: left; border: 1.5px solid var(--borde); background: #fff; border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: border-color .15s, background .15s; }
-.rol:hover { border-color: var(--acento-medio); }
-.rol[aria-checked="true"] { border-color: var(--acento); background: var(--acento-suave); box-shadow: 0 0 0 3px var(--acento-medio); }
-.rol-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--fondo); color: var(--acento-osc); flex: none; }
-.rol[aria-checked="true"] .rol-ico { background: var(--acento); color: #fff; }
-.rol-ico .ico { width: 22px; height: 22px; }
-.rol-txt strong { display: block; font-size: 15.5px; }
-.rol-txt small { color: var(--texto-2); font-size: 13px; }
-.pista { font-size: 13px; color: var(--texto-2); margin: -6px 0 14px; }
-.pie-entrada { text-align: center; font-size: 12.5px; color: var(--texto-2); margin: 18px 0 0; }
+.entrada-panel { display: grid; place-items: center; padding: 32px 40px; background: #fff; }
+.entrada-tarjeta { width: min(410px, 100%); }
+.entrada-tarjeta h2 { font-size: 34px; font-weight: 780; font-stretch: 88%; letter-spacing: -.015em; line-height: 1.05; margin: 14px 0 8px; text-wrap: balance; }
+.sub { color: var(--texto-2); margin: 0 0 20px; font-size: 16px; }
+.roles { display: grid; margin-bottom: 22px; border: 1px solid #c3cac9; border-radius: 10px; overflow: hidden; }
+.rol { display: flex; align-items: center; gap: 14px; text-align: left; border: 0; background: #fff; padding: 14px 16px; cursor: pointer; transition: background .15s, color .15s; }
+.rol + .rol { border-top: 1px solid #c3cac9; }
+.rol:hover { background: var(--acento-suave); }
+.rol:focus-visible { outline-offset: -3px; }
+.rol[aria-checked="true"] { background: var(--tinta); color: #fff; }
+.rol-ico { display: grid; place-items: center; color: var(--acento); flex: none; }
+.rol[aria-checked="true"] .rol-ico { color: var(--senal); }
+.rol-ico .ico { width: 26px; height: 26px; }
+.rol-txt strong { display: block; font-size: 16px; }
+.rol-txt small { color: var(--texto-2); font-size: 14px; }
+.rol[aria-checked="true"] small { color: rgba(255,255,255,.78); }
+.pista { font-size: 14px; color: var(--texto-2); margin: -6px 0 16px; }
+.pie-entrada { font-size: 13.5px; color: var(--texto-2); margin: 20px 0 0; }
 
 @media (max-width: 900px) {
-  .entrada { grid-template-columns: 1fr; }
-  .entrada-arte { padding: 20px 20px 16px; }
-  .entrada-mapa { min-height: 0; padding: 8px 0 4px; }
-  .entrada-mapa svg { max-height: 170px; }
+  .entrada { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .entrada-arte { padding: 16px 18px 34px; }
+  .entrada-arte::after { margin-bottom: 8px; }
+  .entrada-mapa { min-height: 0; padding: 10px 0 6px; }
+  .entrada-mapa svg { max-height: 190px; }
   .svg-mun text { display: none; }
-  .entrada-texto h1 { font-size: 19px; }
-  .entrada-texto ul { display: none; }
-  .entrada-panel { padding: 16px 14px 28px; align-items: start; }
-  .entrada-tarjeta { padding: 22px 18px; }
-  .entrada-tarjeta h2 { font-size: 23px; margin-top: 10px; }
+  .entrada-texto h1 { font-size: 27px; }
+  .entrada-texto p { display: none; }
+  .entrada-panel { padding: 20px 18px 32px; align-items: start; }
+  .entrada-tarjeta h2 { font-size: 27px; margin-top: 12px; }
 }

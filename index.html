@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f1226">
+<meta name="theme-color" content="#072f38">
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23083540'/%3E%3Cpath d='M16 27s8-7.6 8-14a8 8 0 1 0-16 0c0 6.4 8 14 8 14z' fill='%23dfe9cd'/%3E%3Ccircle cx='16' cy='13' r='3.2' fill='%23083540'/%3E%3C/svg%3E">
 <title>Red Territorial · Venustiano Carranza (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/base.css?v=20">
-<link rel="stylesheet" href="css/login.css?v=20">
-<link rel="stylesheet" href="css/vistas.css?v=20">
-<link rel="stylesheet" href="css/tablero.css?v=20">
+<link rel="stylesheet" href="css/base.css?v=24">
+<link rel="stylesheet" href="css/login.css?v=24">
+<link rel="stylesheet" href="css/vistas.css?v=24">
+<link rel="stylesheet" href="css/tablero.css?v=24">
 </head>
 <body>
 
@@ -29,19 +30,15 @@
     <div class="entrada-mapa" id="entradaMapa" aria-hidden="true"></div>
     <div class="entrada-texto">
       <h1>Toda la organización del municipio en un solo mapa.</h1>
-      <ul>
-        <li><span class="ico-in" data-ico="map"></span>Secciones y localidades con su avance</li>
-        <li><span class="ico-in" data-ico="users"></span>Grupos, integrantes y sus movimientos</li>
-        <li><span class="ico-in" data-ico="gift"></span>Apoyos entregados y por entregar</li>
-      </ul>
+      <p>Cada sección con su avance, sus grupos y los apoyos que ya se entregaron.</p>
     </div>
   </aside>
 
   <main class="entrada-panel">
     <form class="entrada-tarjeta" id="formEntrada" autocomplete="off" novalidate>
       <span class="pildora-demo">Versión demostrativa</span>
-      <h2>Bienvenido</h2>
-      <p class="sub">Elija con qué cuenta de prueba quiere entrar.</p>
+      <h2>Entre con una cuenta de prueba</h2>
+      <p class="sub">Elija cómo quiere verlo.</p>
 
       <div class="roles" role="radiogroup" aria-label="Cuenta de prueba">
         <button type="button" class="rol" role="radio" aria-checked="true" data-rol="admin">
@@ -82,7 +79,7 @@
     </div>
     <ul id="menu" class="menu"></ul>
     <div class="lateral-pie">
-      <span class="pildora-demo">Demo · datos ficticios</span>
+      <span class="pildora-demo">Demostración con datos ficticios</span>
     </div>
   </nav>
 
@@ -114,20 +111,20 @@
 <div id="avisos" class="avisos" aria-live="polite"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/geo-carranza.js?v=20"></script>
-<script src="js/iconos.js?v=20"></script>
-<script src="js/catalogos.js?v=20"></script>
-<script src="js/datos.js?v=20"></script>
-<script src="js/app.js?v=20"></script>
-<script src="js/tablero.js?v=20"></script>
-<script src="js/v-inicio.js?v=20"></script>
-<script src="js/v-mapa.js?v=20"></script>
-<script src="js/v-personas.js?v=20"></script>
-<script src="js/ficha-persona.js?v=20"></script>
-<script src="js/v-grupos.js?v=20"></script>
-<script src="js/v-movimientos.js?v=20"></script>
-<script src="js/v-apoyos.js?v=20"></script>
-<script src="js/v-ajustes.js?v=20"></script>
+<script src="js/geo-carranza.js?v=24"></script>
+<script src="js/iconos.js?v=24"></script>
+<script src="js/catalogos.js?v=24"></script>
+<script src="js/datos.js?v=24"></script>
+<script src="js/app.js?v=24"></script>
+<script src="js/tablero.js?v=24"></script>
+<script src="js/v-inicio.js?v=24"></script>
+<script src="js/v-mapa.js?v=24"></script>
+<script src="js/v-personas.js?v=24"></script>
+<script src="js/ficha-persona.js?v=24"></script>
+<script src="js/v-grupos.js?v=24"></script>
+<script src="js/v-movimientos.js?v=24"></script>
+<script src="js/v-apoyos.js?v=24"></script>
+<script src="js/v-ajustes.js?v=24"></script>
 <script>App.arrancar();</script>
 </body>
 </html>
