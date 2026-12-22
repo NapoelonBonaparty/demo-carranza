@@ -27,8 +27,9 @@
   }
   function pintarSub() {
     var ul = $('#subGrupos'), porSec = {}; if (!ul) return;
-    ul.hidden = !abierto; $('#subAbre').setAttribute('aria-expanded', String(abierto));
-    if (!abierto) return;
+    var ver = abierto && App.esAdmin();  // en la barra de arriba del capturista no hay lista, aunque se haya quedado abierta
+    ul.hidden = !ver; $('#subAbre').setAttribute('aria-expanded', String(ver));
+    if (!ver) return;
     var esta = App.ruta().vista === 'grupos' ? App.ruta().q.seccion : '';
     D.db.grupos.forEach(function (g) { porSec[g.seccion] = (porSec[g.seccion] || 0) + 1; });
     ul.innerHTML = window.GEO_CARRANZA.secciones.map(function (s) {
