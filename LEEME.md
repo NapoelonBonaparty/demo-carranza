@@ -43,6 +43,9 @@ apoyos son inventados (semilla fija: siempre salen los mismos).
 
 ## Publicada
 
-- En GitHub Pages: https://napoelonbonaparty.github.io/demo-carranza/ (repositorio público `NapoelonBonaparty/demo-carranza`, rama `master`).
+- En https://carranza.nodocerodigital.com (GitHub Pages, repositorio público `NapoelonBonaparty/demo-carranza`, rama
+  `master`). La dirección anterior, https://napoelonbonaparty.github.io/demo-carranza/, manda sola a la nueva.
+- El subdominio son dos piezas: el archivo `CNAME` de esta carpeta (no lo borre) y un registro CNAME `carranza` hacia
+  `napoelonbonaparty.github.io` en los DNS del dominio. Si se quita la demo, quite también ese registro.
 - Para actualizarla: suba el `?v=` en `index.html`, haga commit y `git push`; GitHub la vuelve a publicar en uno o dos minutos.
 - Para quitarla: en GitHub, Settings → Pages → Unpublish site (o borre el repositorio).
