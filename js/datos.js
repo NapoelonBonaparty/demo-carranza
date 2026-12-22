@@ -2,7 +2,7 @@
 // No hay base de datos: todo vive en localStorage y «Reiniciar demo» lo vuelve a armar.
 (function () {
   var G = window.GEO_CARRANZA, C = window.CATALOGOS;
-  var CLAVE = 'rt-carranza-v2', VERSION = 2;
+  var CLAVE = 'rt-carranza-v2', VERSION = 3;
   var DIA = 86400000, SEMILLA = 2027;
 
   var USUARIOS = [
@@ -13,14 +13,22 @@
     { id: 'u5', nombre: 'Lucía Morales', rol: 'capturista' }
   ];
   var TIPOS_APOYO = [
-    { id: 'despensa', nombre: 'Despensa', unidad: 'pieza', existencia: 1600, max: 1 },
-    { id: 'lamina', nombre: 'Lámina galvanizada', unidad: 'pieza', existencia: 2600, max: 10 },
-    { id: 'cemento', nombre: 'Bulto de cemento', unidad: 'bulto', existencia: 1500, max: 6 },
-    { id: 'tinaco', nombre: 'Tinaco 1,100 L', unidad: 'pieza', existencia: 140, max: 1 },
-    { id: 'escolar', nombre: 'Paquete escolar', unidad: 'paquete', existencia: 900, max: 3 },
-    { id: 'fertilizante', nombre: 'Fertilizante', unidad: 'bulto', existencia: 1300, max: 4 },
-    { id: 'medicamento', nombre: 'Medicamento', unidad: 'receta', existencia: 300, max: 1 },
-    { id: 'silla', nombre: 'Silla de ruedas', unidad: 'pieza', existencia: 24, max: 1 }
+    { id: 'despensa', nombre: 'Despensa', unidad: 'pieza', existencia: 1600, max: 1,
+      dep: 'DIF municipal', req: 'INE y comprobante de domicilio' },
+    { id: 'lamina', nombre: 'Lámina galvanizada', unidad: 'pieza', existencia: 2600, max: 10,
+      dep: 'Obras Públicas', req: 'INE, comprobante de domicilio y foto del techo' },
+    { id: 'cemento', nombre: 'Bulto de cemento', unidad: 'bulto', existencia: 1500, max: 6,
+      dep: 'Obras Públicas', req: 'INE, comprobante de domicilio y foto de la obra' },
+    { id: 'tinaco', nombre: 'Tinaco 1,100 L', unidad: 'pieza', existencia: 140, max: 1,
+      dep: 'Agua potable', req: 'INE y último recibo de agua' },
+    { id: 'escolar', nombre: 'Paquete escolar', unidad: 'paquete', existencia: 900, max: 3,
+      dep: 'Educación municipal', req: 'INE del tutor y constancia de estudios' },
+    { id: 'fertilizante', nombre: 'Fertilizante', unidad: 'bulto', existencia: 1300, max: 4,
+      dep: 'Fomento Agropecuario', req: 'INE y constancia de productor' },
+    { id: 'medicamento', nombre: 'Medicamento', unidad: 'receta', existencia: 300, max: 1,
+      dep: 'Centro de salud', req: 'INE y receta con menos de 30 días' },
+    { id: 'silla', nombre: 'Silla de ruedas', unidad: 'pieza', existencia: 24, max: 1,
+      dep: 'DIF municipal', req: 'INE y dictamen médico' }
   ];
 
   function azar(semilla) {
@@ -84,7 +92,7 @@
     var id = 0, nuevoId = function (p) { return p + (++id).toString(36); };
     var db = { version: VERSION, creado: new Date(hoy).toISOString(), personas: [], grupos: [], apoyos: [], movs: [], ln: {},
       tipos: JSON.parse(JSON.stringify(TIPOS_APOYO)),
-      ajustes: { marca: 'Red Territorial', color: 'petroleo', metaPct: 60, imagen: 2 } };
+      ajustes: { marca: 'Red Territorial', color: 'guinda', metaPct: 60, imagen: 3 } };
 
     function punto(s, centros) {
       var b = caja(s);
@@ -146,7 +154,9 @@
 
       // Grupos de la sección, con sus integrantes.
       var ng = Math.max(1, Math.round(n * 0.66 / 28));
-      var tipos = C.TIPOS_GRUPO.slice().sort(function () { return r() - 0.5; }), suyos = [], cuenta = {};
+      // Baraja de pasos fijos. Con sort(al azar) cada navegador gasta distinta cantidad de números y las cifras cambian.
+      var tipos = C.TIPOS_GRUPO.slice(), suyos = [], cuenta = {};
+      for (var b = tipos.length - 1; b > 0; b--) { var c = Math.floor(r() * (b + 1)), paso = tipos[b]; tipos[b] = tipos[c]; tipos[c] = paso; }
       for (var g = 0; g < ng; g++) {
         var gr = { id: nuevoId('g'), nombre: tipos[g % tipos.length] + ' ' + corto(s) + (g >= tipos.length ? ' 2' : ''),
           seccion: s.id, meta: elegir([25, 30, 35, 40]), responsable: null, creado: hoy, por: capturista() };
@@ -154,7 +164,12 @@
       }
       gente.forEach(function (p) {
         if (r() >= 0.68) return;
-        var libres = suyos.filter(function (x) { return cuenta[x.id] < x.meta * 1.05; });
+        // «Mujeres», «Jóvenes» y «Adultos mayores» solo llevan gente que corresponde; como hay menos de ellos, se les prefiere.
+        var libres = [];
+        suyos.forEach(function (x) {
+          if (cuenta[x.id] >= x.meta * 1.05 || !cabe(x, p)) return;
+          for (var v = /^(Mujeres|Artesanas)/.test(x.nombre) ? 2 : /^(Jóvenes|Adultos)/.test(x.nombre) ? 5 : 1; v > 0; v--) libres.push(x);
+        });
         if (!libres.length) return;
         var gr = elegir(libres); p.grupo = gr.id; cuenta[gr.id]++;
       });
@@ -177,7 +192,7 @@
         db.movs.push({ id: nuevoId('m'), tipo: 'registro', fecha: p.alta, por: p.por, persona: p.id, seccion: p.seccion });
         return;
       }
-      var x = r(), otros = gruposSec[p.seccion].filter(function (g) { return g.id !== p.grupo; });
+      var x = r(), otros = gruposSec[p.seccion].filter(function (g) { return g.id !== p.grupo && cabe(g, p); });
       if (x < 0.07 && otros.length) {
         var antes = elegir(otros), cuando = antesDeHoy(p.alta + Math.floor(r() * 20 * DIA));
         db.movs.push({ id: nuevoId('m'), tipo: 'alta', fecha: p.alta, por: p.por, persona: p.id, grupo: antes.id, seccion: p.seccion });
@@ -202,7 +217,7 @@
       var p = r() < 0.8 ? elegir(conGrupo) : elegir(db.personas);
       var cant = 1 + Math.floor(r() * t.max);
       var estado = a < 520 ? 'entregado' : a < 544 ? 'pendiente' : 'rechazado';
-      var fecha = estado === 'pendiente' ? hoy - Math.floor(r() * 6 * DIA) : Math.max(p.alta + DIA, hoy - Math.floor(Math.pow(r(), 1.3) * 55 * DIA));
+      var fecha = estado === 'pendiente' ? hoy - Math.floor(r() * 6 * DIA) : Math.max(p.alta + DIA, hoy - Math.floor(r() * 55 * DIA));
       fecha = antesDeHoy(fecha);
       if (estado === 'entregado' && t.existencia < cant) continue;
       if (estado === 'entregado') t.existencia -= cant;
@@ -215,8 +230,13 @@
         fecha: fecha, por: estado === 'pendiente' ? ap.por : 'admin', persona: p.id, apoyo: ap.id, seccion: p.seccion });
     }
     db.sig = id + 1;
-    db.movs.sort(function (a, b) { return b.fecha - a.fecha; });
+    D.completar(db, azar(SEMILLA + 7));  // cargos de cada grupo y camino de las solicitudes (js/red.js)
     return db;
+  }
+
+  // ¿Esta persona corresponde al grupo, por su nombre? Solo para armar el ejemplo.
+  function cabe(g, p) {
+    return /^(Mujeres|Artesanas)/.test(g.nombre) ? p.sexo === 'M' : /^Jóvenes/.test(g.nombre) ? p.edad < 30 : /^Adultos/.test(g.nombre) ? p.edad >= 60 : true;
   }
 
   // ---------- Almacén ----------
@@ -225,10 +245,14 @@
     db: null,
     cargar: function () {
       try { localStorage.removeItem('rt-carranza-v1'); D.db = JSON.parse(localStorage.getItem(CLAVE) || 'null'); } catch (e) { D.db = null; }
-      if (!D.db || D.db.version !== VERSION) { D.db = generar(); D.guardar(); }
-      // Imagen 2 (21-dic-2026): quien traía el índigo de fábrica pasa al petróleo; un color elegido a mano se respeta.
+      if (!D.db || D.db.version !== VERSION) {  // datos de otra versión: se arman de nuevo y se respetan los ajustes
+        var antes = D.db && D.db.ajustes; D.db = generar();
+        // Imagen 3 (22-dic-2026): quien traía un color de fábrica (índigo o petróleo) pasa al guinda; otro color se respeta.
+        if (antes && !/^(indigo|petroleo)$/.test(antes.color)) D.db.ajustes.color = antes.color;
+        if (antes) { D.db.ajustes.marca = antes.marca; D.db.ajustes.metaPct = antes.metaPct || 60; }
+        D.guardar();
+      }
       var aj = D.db.ajustes;
-      if (!aj.imagen) { if (aj.color === 'indigo') aj.color = 'petroleo'; aj.imagen = 2; D.guardar(); }
       D.indexar();
       // Lugares 2 (21-dic-2026): las personas pasan de un punto al azar a uno junto a una calle.
       if (aj.lugares !== 2) { D.db.personas.forEach(junto); aj.lugares = 2; D.guardar(); }
@@ -270,7 +294,7 @@
       D.db.grupos.forEach(function (g) { st[g.seccion].grupos++; });
       D.db.apoyos.forEach(function (a) {
         var p = D.porId[a.persona]; if (!p) return;
-        if (a.estado === 'entregado') st[p.seccion].apoyos++; else if (a.estado === 'pendiente') st[p.seccion].pendientes++;
+        if (a.estado === 'entregado') st[p.seccion].apoyos++; else if (a.estado !== 'rechazado') st[p.seccion].pendientes++;
       });
       G.secciones.forEach(function (s) { var x = st[s.id]; x.avance = x.meta ? Math.round(x.personas * 100 / x.meta) : 0; });
       return st;

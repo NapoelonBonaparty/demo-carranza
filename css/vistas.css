@@ -110,31 +110,12 @@
 .leaflet-tooltip.et-loc { font-weight: 700; font-size: 12px; padding: 2px 7px; }
 
 /* ---------- Grupos ---------- */
-.grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
-.grupo-tarjeta { background: #fff; border: 1px solid #cfd5d4; border-radius: var(--r); padding: 14px 16px 16px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 4px; transition: border-color .12s, background .12s; }
-.grupo-tarjeta:hover { border-color: var(--acento); background: var(--acento-suave); }
-.grupo-tarjeta h3 { font-size: 17px; font-weight: 700; font-stretch: 94%; line-height: 1.2; text-wrap: balance; }
-.grupo-tarjeta p { margin: 0; font-size: 14px; }
-.gt-num { font-size: 34px; font-weight: 750; font-stretch: 78%; line-height: 1; font-variant-numeric: tabular-nums; margin-top: auto; padding-top: 12px; }
-.gt-num small { font-size: 15px; font-weight: 500; font-stretch: 100%; color: var(--texto-2); }
-.grupo-tarjeta .barra-av { flex: none; margin-top: 4px; }
-.gt-cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px; }
-.gt-sec { font-size: 14px; color: var(--texto-2); }
 .barra-av { flex: 1; height: 10px; background: color-mix(in oklab, var(--acento) 10%, #eef0ef); border-radius: 3px; overflow: hidden; display: block; }
 .barra-av span { display: block; height: 100%; background: var(--acento); border-radius: 3px; }
 .et { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 650; border-radius: 6px; padding: 2px 8px; background: var(--fondo); color: var(--texto-2); }
 .et .ico { width: 14px; height: 14px; }
 .et-ok { background: none; padding: 0; color: var(--ok); }
 .et-aviso { background: var(--aviso-suave); color: var(--aviso); }
-.grupo-cab.tarjeta { margin-bottom: 22px; }
-.grupo-cab { display: flex; justify-content: space-between; gap: 20px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
-.grupo-cab small { font-weight: 600; font-size: 14px; color: var(--texto-2); }
-.grupo-cab h2 { font-size: 34px; font-weight: 780; font-stretch: 86%; letter-spacing: -.015em; line-height: 1.05; margin: 2px 0 8px; }
-.grupo-cab p { margin: 0; }
-.grupo-avance { min-width: 240px; display: flex; flex-direction: column; gap: 6px; }
-.grupo-avance strong { font-size: 46px; font-weight: 780; font-stretch: 78%; line-height: 1; font-variant-numeric: tabular-nums; }
-.grupo-avance strong small { font-size: 16px; color: var(--texto-2); }
-.grupo-avance > small { color: var(--texto-2); font-weight: 500; }
 .integrantes { list-style: none; margin: 0; padding: 0; }
 .integrantes li { display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--borde); padding: 4px 0; }
 .integrantes li:last-child { border-bottom: 0; }
@@ -160,24 +141,9 @@
 .e-rechazado { background: var(--mal-suave); color: var(--mal); }
 
 /* ---------- Apoyos ---------- */
-.bodega { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 28px; margin-bottom: 34px; }
-.bod { border-top: 2px solid var(--texto); padding-top: 9px; display: flex; flex-direction: column; min-width: 0; }
-.bod b { font-size: 15px; }
-.bod strong { font-size: 40px; font-weight: 750; font-stretch: 78%; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.bod small { color: var(--texto-2); font-size: 14px; margin-bottom: 8px; }
-.bod.bajo { border-color: #d97706; }
-.bod.bajo strong { color: var(--aviso); }
-.bod.bajo .barra-av span { background: #d97706; }
 .pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin-bottom: 14px; overflow-x: auto; }
 .pestanas button { background: none; border: 0; padding: 10px 14px; font-weight: 600; color: var(--texto-2); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; white-space: nowrap; }
 .pestanas button[aria-selected="true"] { color: var(--acento-osc); border-bottom-color: var(--acento); }
-.vista-apoyos .pestanas ~ .tarjeta, .vista-apoyos .pestanas ~ * > .tarjeta { border-top: 0; padding-top: 0; }
-.ap-lista { list-style: none; margin: 0; padding: 0; }
-.ap-fila { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
-.ap-fila:last-child { border-bottom: 0; }
-.ap-txt { flex: 1; min-width: 0; }
-.ap-txt small { display: block; color: var(--texto-2); font-size: 13.5px; }
-.ap-nom { padding: 0; color: var(--texto); font-weight: 700; text-align: left; }
 .ap-acc { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 
 /* ---------- Comprobante ---------- */
@@ -224,17 +190,11 @@
 @media (max-width: 600px) {
   .barras li > a, .barras li > div { grid-template-columns: 1fr auto; row-gap: 4px; }
   .b-pista { grid-column: 1 / -1; grid-row: 2; }
-  .ap-fila { flex-wrap: wrap; }
-  .ap-acc { width: 100%; justify-content: flex-start; }
-  .grupo-avance { min-width: 0; width: 100%; }
 }
 .nota-demo { display: flex; gap: 8px; align-items: flex-start; background: var(--aviso-suave); color: #6b4200; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; margin: 0 0 12px; }
 .nota-demo .ico { width: 16px; height: 16px; margin-top: 1px; }
-.bod .barra-av { flex: none; margin-top: 4px; }
 .tabla td:first-child, .tabla td:nth-child(4), .tabla td:nth-child(5) { white-space: nowrap; }
-@media (min-width: 861px) { .bodega { grid-template-columns: repeat(4, 1fr); } }
 .campo .buscador input, .buscador input { border: 0; box-shadow: none; min-height: 0; padding: 10px 0; }
-.grupo-avance .barra-av { flex: none; }
 .comprobante .logo { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 @media (max-width: 700px) {
   .tabla td:first-child { white-space: normal; }

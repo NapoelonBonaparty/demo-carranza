@@ -71,13 +71,13 @@
         : 'Su meta: <b>' + A.num(c.meta) + '</b> personas, la cuarta parte de la del municipio.') +
       (faltan > 0 ? ' Faltan <b>' + A.num(faltan) + '</b>.' : ' <b>¡Meta superada!</b>') + '</p>' +
       '<div class="tb-acc"><a class="btn b1" href="#/personas?nueva=1">' + ico('userPlus') + 'Registrar persona</a>' +
-      '<a class="btn b2" href="#/apoyos?nuevo=1">' + ico('gift') + (c.admin ? 'Entregar apoyo' : 'Pedir apoyo') + '</a></div></div>' +
+      '<a class="btn b2" href="#/apoyos?nuevo=1">' + ico('gift') + 'Nueva solicitud' + '</a></div></div>' +
       '<figure class="tb-mapa">' + App.mapaSvg({ valores: valores, titulos: titulos, pueblos: true }) +
       '<figcaption>Menos avance <span class="esc" aria-hidden="true"></span> Más avance</figcaption></figure>' +
       '<dl class="tb-tira">' +
       dato(c.admin ? 'En algún grupo' : 'Sus personas en grupo', c.enGrupo, A.pct(c.enGrupo, c.personas) + ' %') +
       dato(c.admin ? 'Grupos activos' : 'Grupos que armó', c.grupos, c.admin ? 'en ' + G.secciones.length + ' secciones' : 'de ' + D.db.grupos.length + ' en total') +
-      dato(c.admin ? 'Apoyos entregados' : 'Apoyos en el municipio', c.entregados, c.pendientes + (c.admin ? ' por aprobar' : ' pedidos suyos en espera'), c.pendientes ? 'alerta' : '') +
+      dato(c.admin ? 'Apoyos entregados' : 'Apoyos en el municipio', c.entregados, c.pendientes + (c.admin ? ' por revisar' : ' solicitudes suyas en espera'), c.pendientes ? 'alerta' : '') +
       '<div><dt>Sección más avanzada</dt><dd>' + mejor.s.id + '<small>' + A.esc(mejor.s.nombre) + ' · ' + mejor.x.avance + ' %</small></dd></div></dl>' +
       '</section>' +
       '<div class="tb-ahora" aria-live="off"><span class="vivo" aria-hidden="true"></span><b>Ahora</b><p></p></div>';

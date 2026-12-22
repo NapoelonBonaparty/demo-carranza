@@ -1,10 +1,13 @@
 // Movimientos: la bitácora de todo lo que pasa en grupos y apoyos, por día, con filtros y descarga en Excel (CSV).
 (function () {
   var D = window.Datos;
-  var TIPOS = [['', 'Todos'], ['alta', 'Altas'], ['cambio', 'Cambios'], ['baja', 'Bajas'], ['grupo', 'Grupos nuevos'],
-    ['apoyo', 'Apoyos'], ['solicitud', 'Pedidos'], ['registro', 'Registros']];
+  var TIPOS = [['', 'Todos'], ['alta', 'Altas'], ['cambio', 'Cambios'], ['baja', 'Bajas'], ['grupo', 'Grupos y cargos'],
+    ['apoyo', 'Apoyos'], ['solicitud', 'Solicitudes'], ['registro', 'Registros']];
+  // Los tipos chicos se ven dentro del botón de su familia.
+  var FAMILIA = { rechazo: 'apoyo', turno: 'solicitud', responsable: 'grupo', suplente: 'grupo', enlace: 'grupo', datos: 'grupo' };
   var NOMBRE_TIPO = { alta: 'Alta en grupo', cambio: 'Cambio de grupo', baja: 'Baja de grupo', grupo: 'Grupo nuevo',
-    apoyo: 'Apoyo entregado', solicitud: 'Apoyo pedido', rechazo: 'Apoyo no aprobado', registro: 'Registro', responsable: 'Nuevo responsable' };
+    apoyo: 'Apoyo entregado', solicitud: 'Apoyo pedido', turno: 'Solicitud turnada', rechazo: 'No procedió',
+    registro: 'Registro', responsable: 'Nuevo responsable', suplente: 'Nuevo suplente', enlace: 'Nuevo enlace de sección', datos: 'Datos del grupo' };
 
   function dia(t) {
     var d = new Date(t); d.setHours(0, 0, 0, 0);
@@ -27,7 +30,7 @@
       var filtrar = function () {
         var t = f.texto.toLowerCase();
         return D.db.movs.filter(function (m) {
-          if (f.tipo && m.tipo !== f.tipo && !(f.tipo === 'apoyo' && m.tipo === 'rechazo') && !(f.tipo === 'grupo' && m.tipo === 'responsable')) return false;
+          if (f.tipo && (FAMILIA[m.tipo] || m.tipo) !== f.tipo) return false;
           if (f.seccion && m.seccion !== f.seccion) return false;
           if (f.mios && m.por !== A.usuario.id) return false;
           if (t) {

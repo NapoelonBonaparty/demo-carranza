@@ -41,7 +41,7 @@
         var b = e.target.closest('button'); if (!b) return;
         color = b.dataset.color;
         el.querySelectorAll('.muestras button').forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); });
-        document.documentElement.style.setProperty('--acento', A.COLORES[color].hex);
+        A.pintarColor(color);
       });
       el.querySelector('#ajGuardar').addEventListener('click', function () {
         aj.marca = el.querySelector('#ajMarca').value.trim() || 'Red Territorial';

@@ -1,11 +1,12 @@
 /* Colores, letras, botones, campos, marco del sistema (menú y barra), ventanas y avisos. */
 :root {
-  --acento: #0d5566;
+  --acento: #8a1538;
   --acento-osc: color-mix(in oklab, var(--acento) 84%, #000);
   --acento-suave: color-mix(in oklab, var(--acento) 7%, #fff);
   --acento-medio: color-mix(in oklab, var(--acento) 26%, #fff);
   --tinta: color-mix(in oklab, var(--acento) 62%, #000);      /* fondo oscuro: menú, tablero, entrada */
-  --senal: color-mix(in oklab, var(--acento) 8%, #eef8b8);   /* claro que resalta sobre la tinta */
+  --claro: #eef8b8;
+  --senal: color-mix(in oklab, var(--acento) 8%, var(--claro));   /* claro que resalta sobre la tinta */
   --chispa: #ff8f70;                                          /* lo nuevo y lo que pide atención */
   --fondo: #f1f3f2; --tarjeta: #fff; --texto: #15191a; --texto-2: #566063; --borde: #dde1e0;
   --ok: #157347; --ok-suave: #e3f4ea; --aviso: #8f4d05; --aviso-suave: #fdf0dc; --mal: #b42318; --mal-suave: #fde8e6;
@@ -145,6 +146,7 @@ body.con-modal { overflow: hidden; }
   .barra { padding: 10px 14px; min-height: 60px; }
   .barra h1 { font-size: 19px; }
   .usuario-nombre { display: none; }
+  .barra-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rol-chip { display: inline; }
   .usuario-btn { padding: 3px; }
   .vista { padding: 14px 14px 96px; }

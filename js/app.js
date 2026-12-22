@@ -2,7 +2,7 @@
 (function () {
   var D = window.Datos;
   var COLORES = {
-    petroleo: { nombre: 'Petróleo', hex: '#0d5566' }, indigo: { nombre: 'Índigo', hex: '#4338ca' }, guinda: { nombre: 'Guinda', hex: '#8a1538' },
+    petroleo: { nombre: 'Petróleo', hex: '#0d5566' }, indigo: { nombre: 'Índigo', hex: '#4338ca' }, guinda: { nombre: 'Guinda', hex: '#8a1538', claro: '#ffeec2', chispa: '#ffb347' },
     verde: { nombre: 'Verde', hex: '#15803d' }, rojo: { nombre: 'Rojo', hex: '#c81e1e' },
     azul: { nombre: 'Azul', hex: '#1d4ed8' }, naranja: { nombre: 'Naranja', hex: '#c2410c' },
     turquesa: { nombre: 'Turquesa', hex: '#0f766e' }
@@ -36,13 +36,19 @@
 
     aplicarTema: function () {
       var aj = D.db.ajustes, c = App.colorHex();
-      document.documentElement.style.setProperty('--acento', c);
+      App.pintarColor(aj.color);
       // La barra del navegador en el celular toma el mismo tono oscuro que el menú.
       $('meta[name=theme-color]').content = '#' + [1, 3, 5].map(function (i) { return Math.round(parseInt(c.substr(i, 2), 16) * 0.55).toString(16).padStart(2, '0'); }).join('');
       document.querySelectorAll('.js-marca').forEach(function (el) { el.textContent = aj.marca; });
       document.title = aj.marca + ' · Venustiano Carranza (demo)';
     },
-    colorHex: function () { return (COLORES[D.db.ajustes.color] || COLORES.petroleo).hex; },
+    colorHex: function () { return (COLORES[D.db.ajustes.color] || COLORES.guinda).hex; },
+    // Un color puede traer su propio claro (sobre lo oscuro) y su propio tono de aviso; si no, usa los de base.css.
+    pintarColor: function (k) {
+      var c = COLORES[k] || COLORES.guinda, e = document.documentElement.style;
+      e.setProperty('--acento', c.hex);
+      [['--claro', c.claro], ['--chispa', c.chispa]].forEach(function (x) { if (x[1]) e.setProperty(x[0], x[1]); else e.removeProperty(x[0]); });
+    },
 
     // ---------- Entrada ----------
     verEntrada: function () {

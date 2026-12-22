@@ -35,13 +35,13 @@
       '<div class="pm-cab"><small>Sección ' + s.id + ' · demostración</small><h2>' + A.esc(s.nombre) + '</h2><p class="suave">' +
       (s.localidad === 'Rancherías' ? 'Rancherías y parajes' : 'Localidad: ' + A.esc(s.localidad)) + ' · ' + s.km2 + ' km²</p></div>' +
       '<div class="mini-kpis"><div><strong>' + x.personas + '</strong><small>registradas</small></div><div><strong>' + x.enGrupo + '</strong><small>en grupos (' + A.pct(x.enGrupo, x.personas) + '%)</small></div>' +
-      '<div><strong>' + x.apoyos + '</strong><small>entregas de apoyo</small></div><div><strong>' + x.pendientes + '</strong><small>por aprobar</small></div></div>' +
+      '<div><strong>' + x.apoyos + '</strong><small>apoyos entregados</small></div><div><strong>' + x.pendientes + '</strong><small>solicitudes en espera</small></div></div>' +
       metaBloque(x.ln, x.meta, x.personas) +
       '<h3 class="pm-sub">Grupos de la sección (' + grupos.length + ')</h3><ul class="lista-grupos">' + grupos.map(function (g) {
         var n = D.integrantes(g.id).length;
         return '<li><a href="#/grupos/' + g.id + '"><span>' + A.esc(g.nombre) + '</span><span class="lg-barra"><span style="width:' + Math.min(100, A.pct(n, g.meta)) + '%"></span></span><b>' + n + '/' + g.meta + '</b></a></li>';
       }).join('') + '</ul>' +
-      (ap.length ? '<h3 class="pm-sub">Lo que se entregó en esas ' + ap.length + ' entregas</h3><ul class="chips-lista">' + Object.keys(porTipo).map(function (k) {
+      (ap.length ? '<h3 class="pm-sub">Lo que ya llegó a la sección</h3><ul class="chips-lista">' + Object.keys(porTipo).map(function (k) {
         return '<li>' + A.esc(D.tipo[k].nombre) + ' <b>' + porTipo[k] + '</b></li>'; }).join('') + '</ul>' : '') +
       '<div class="pm-acciones"><a class="btn btn-primario" href="#/personas?seccion=' + s.id + '">' + ico('users') + 'Ver las ' + x.personas + ' personas</a>' +
       '<a class="btn btn-secundario" href="#/movimientos?seccion=' + s.id + '">' + ico('activity') + 'Movimientos</a></div>';

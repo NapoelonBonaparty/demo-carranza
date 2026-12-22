@@ -8,8 +8,12 @@
   App.fondoMapa = function (tipo) {
     var capa = function (ruta, op) { return L.tileLayer(ESRI + ruta + '/MapServer/tile/{z}/{y}/{x}', Object.assign({ maxZoom: 19, maxNativeZoom: 18 }, op)); };
     var credito = 'Mapa &copy; Esri, HERE, Garmin, &copy; colaboradores de OpenStreetMap';
-    // De lejos se ve el relieve; de cerca, las cuadras.
-    if (tipo !== 'satelite') return L.layerGroup([capa('World_Topo_Map', { maxZoom: 14.9, attribution: credito }), capa('World_Street_Map', { minZoom: 15, attribution: credito })]);
+    // De lejos se ve el relieve; de cerca, las cuadras. Es una sola capa: con dos quedaba en blanco entre una y otra.
+    if (tipo !== 'satelite') {
+      var calles = capa('{mapa}', { attribution: credito });
+      calles.options.mapa = function (d) { return d.z >= 15 ? 'World_Street_Map' : 'World_Topo_Map'; };
+      return calles;
+    }
     return L.layerGroup([
       capa('World_Imagery', { attribution: 'Imágenes &copy; Esri, Maxar, Earthstar Geographics' }),
       capa('Reference/World_Transportation', { opacity: 0.75 }),
@@ -63,7 +67,7 @@
       '<div class="fm-pie"><p></p><p class="ley-gente"><span class="lleno">En un grupo</span><span>Sin grupo</span></p><div><button type="button" class="btn btn-secundario" data-mover>' + ico('pin') + 'Mover punto</button>' +
       '<a class="btn btn-secundario" data-google target="_blank" rel="noopener noreferrer">' + ico('map') + 'Google Maps</a></div></div>';
     var pie = caja.querySelector('.fm-pie p'), google = caja.querySelector('[data-google]'), mover = caja.querySelector('[data-mover]');
-    var mapa = L.map(caja.querySelector('.fm-lienzo'), { preferCanvas: true, zoomSnap: 0.5, scrollWheelZoom: true, attributionControl: true }).setView([p.lat, p.lng], 17);
+    var mapa = L.map(caja.querySelector('.fm-lienzo'), { preferCanvas: true, zoomSnap: 0.5, maxZoom: 19, scrollWheelZoom: true, attributionControl: true }).setView([p.lat, p.lng], 17);
     mapa.attributionControl.setPrefix(false);
 
     var ponerFondo = function (t) {

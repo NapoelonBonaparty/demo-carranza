@@ -18,11 +18,15 @@
       alta: ['userPlus', n + ' entró a ' + gn(g)],
       registro: ['user', n + ' quedó registrado'],
       responsable: ['shield', n + ' es la nueva persona responsable de ' + gn(g)],
+      suplente: ['shield', n + ' es suplente de ' + gn(g)],
+      enlace: ['target', n + ' es enlace de la sección'],
+      datos: ['sliders', 'Se actualizaron los datos de ' + gn(g)],
       cambio: ['swap', n + ' pasó de ' + gn(de) + ' a ' + gn(g)],
       baja: ['userMinus', n + ' salió de ' + gn(g)],
       apoyo: ['gift', n + ' recibió ' + (a ? a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) : 'un apoyo')],
       solicitud: ['clock', 'Se pidió ' + (a ? a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) : 'un apoyo') + ' para ' + n],
-      rechazo: ['ban', 'No se aprobó ' + (a ? A.esc(D.tipo[a.tipo].nombre) : 'un apoyo') + ' para ' + n]
+      turno: ['swap', (a ? a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) : 'Un apoyo') + ' para ' + n + ': se turnó ' + (a && a.dep ? A.esc(D.aOficina(a.dep)) : 'a la oficina')],
+      rechazo: ['ban', 'No procedió ' + (a ? A.esc(D.tipo[a.tipo].nombre) : 'un apoyo') + ' para ' + n]
     }[m.tipo] || ['activity', m.tipo];
     return '<li class="mov t-' + m.tipo + '"><span class="mov-ico">' + ico(T[0]) + '</span><div><p>' + T[1] + '</p>' +
       '<small>' + A.esc(D.usuario(m.por).nombre) + ' · Sección ' + (m.seccion || '') + ' · <time title="' + A.fecha(m.fecha, true) + '">' + A.hace(m.fecha) + '</time>' +
@@ -90,7 +94,7 @@
         '<tbody>' + filasAvance(st) + '</tbody><tfoot><tr><td>Municipio<small class="solo-cel">' + A.num(tot.personas) + ' de ' + A.num(tot.meta) + '</small></td><td class="num ocultar-cel">' + A.num(tot.ln) + '</td><td class="num ocultar-cel">' + A.num(tot.meta) + '</td>' +
         '<td class="num ocultar-cel">' + A.num(tot.personas) + '</td><td><span class="av"><span class="barra-av"><span style="width:' + Math.min(100, A.pct(tot.personas, tot.meta)) + '%"></span></span><b>' + A.pct(tot.personas, tot.meta) + ' %</b></span></td></tr></tfoot></table></div></article>' +
 
-        '<article class="tarjeta"><h3>Apoyos entregados por tipo</h3>' +
+        '<article class="tarjeta"><h3>Apoyos que ya llegaron, por tipo</h3>' +
         barras(porTipo.map(function (o) {
           return { et: A.esc(o.t.nombre), v: o.n, txt: A.num(o.n) + ' <small>' + o.t.unidad + (o.n === 1 ? '' : 's') + '</small>' };
         }), porTipo[0].n, '<a class="enlace" href="#/apoyos">Ir a apoyos' + ico('chevron') + '</a>') + '</article>';

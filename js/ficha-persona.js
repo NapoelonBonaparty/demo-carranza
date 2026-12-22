@@ -34,7 +34,7 @@
       html: '<div class="fp-hoja"><header class="fp-cab"><span class="fp-av' + (p.aviso ? ' firmado' : '') + '" aria-hidden="true">' + p.nombre[0] + p.ap1[0] + '</span>' +
         '<div><h3>' + A.esc(D.nombre(p)) + '</h3><p>' + (mujer ? 'Mujer' : 'Hombre') + (p.edad ? ', ' + p.edad + ' años' : '') + (p.ocu ? ' · ' + A.esc(p.ocu) : '') +
         ' · Sección ' + s.id + ' · ' + A.esc(s.nombre) + '</p><div class="fp-chips">' +
-        chip('ac', 'shield', D.rol(p)) + (esResp ? chip('ac2', 'target', 'Responsable de grupo') : '') +
+        chip('ac', 'shield', D.rol(p)) + (esResp ? chip('ac2', 'target', 'Responsable de grupo') : g && g.suplente === p.id ? chip('ac2', 'target', 'Suplente de grupo') : '') + (D.db.enlaces[p.seccion] === p.id ? chip('ac2', 'target', 'Enlace de la sección') : '') +
         (p.ine ? chip('ok', 'idcard', 'INE vigente') : chip('aviso', 'idcard', 'Falta su INE')) +
         (p.aviso === false ? chip('aviso', 'clipboard', 'Falta firmar el aviso de privacidad') : chip('ok', 'check', 'Aviso de privacidad firmado')) + '</div></div>' +
         '</header>' +
@@ -62,8 +62,8 @@
         '<h4 class="fp-h">Lo más reciente</h4>' + linea(p, 4) + '</section>' +
 
         '<section class="fp-panel" data-panel="apo" hidden>' + (ap.length ? '<ul class="lista-apoyos">' + ap.map(function (a) {
-          return '<li><span class="estado e-' + a.estado + '">' + a.estado + '</span>' + a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) + '<small>' + a.folio + ' · ' + A.fecha(a.fecha) + '</small></li>';
-        }).join('') + '</ul>' : '<p class="suave">Todavía no recibe apoyos.</p>') + '</section>' +
+          return '<li><span class="estado e-' + a.estado + '">' + D.ESTADOS[a.estado] + '</span>' + a.cantidad + ' × ' + A.esc(D.tipo[a.tipo].nombre) + '<small>' + a.folio + ' · ' + A.fecha(a.fecha) + '</small></li>';
+        }).join('') + '</ul>' : '<p class="suave">Todavía no tiene solicitudes.</p>') + '</section>' +
         '<section class="fp-panel" data-panel="his" hidden>' + linea(p) + '</section></div>' +
         '<aside class="fp-mapa"><div class="fm"></div><a class="fm-donde" href="#/mapa?persona=' + p.id + '" title="Ver en el mapa del municipio">' +
         A.mapaSvg({ W: 150, H: 104, marca: s.id, punto: [p.lat, p.lng] }) + '<span>Ver en el municipio</span></a></aside>',
@@ -82,7 +82,7 @@
         });
       },
       acciones: [
-        { texto: A.esAdmin() ? 'Entregar apoyo' : 'Pedir apoyo', ico: 'gift', accion: function (m, cerrar) { cerrar(); App.formApoyo(p.id); return false; } },
+        { texto: 'Nueva solicitud', ico: 'gift', accion: function (m, cerrar) { cerrar(); App.formApoyo(p.id); return false; } },
         { texto: 'Guardar cambios', clase: 'btn-primario', ico: 'check', accion: function (m) {
           var nuevo = m.querySelector('#fichaGrupo').value || null, lugar = ubic && ubic.punto();
           if (lugar) { p.lat = lugar.lat; p.lng = lugar.lng; p.aprox = false; }

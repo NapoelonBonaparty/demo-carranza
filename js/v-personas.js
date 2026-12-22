@@ -7,6 +7,7 @@
   App.cambiarGrupo = function (p, gid, nota) {
     var antes = p.grupo;
     if (antes === gid) return;
+    var viejo = D.porId[antes]; if (viejo && viejo.suplente === p.id) viejo.suplente = null;
     p.grupo = gid || null;
     var base = { persona: p.id, por: App.usuario.id, seccion: p.seccion, nota: nota || '' };
     if (!antes) D.mov(Object.assign(base, { tipo: 'alta', grupo: gid }));
@@ -75,7 +76,7 @@
         '<label class="buscador">' + ico('search') + '<input id="pBuscar" type="search" placeholder="Buscar por nombre o teléfono" aria-label="Buscar"></label>' +
         '<select id="pSeccion" aria-label="Sección">' + A.opcionesSeccion(f.seccion, true) + '</select>' +
         '<select id="pEstado" aria-label="Situación"><option value="">Todas</option><option value="con">En un grupo</option><option value="sin">Sin grupo</option>' +
-        '<option value="apoyo">Con apoyo</option><option value="noine">Sin INE</option>' + (A.esAdmin() ? '' : '<option value="mias">Registradas por mí</option>') + '</select>' +
+        '<option value="apoyo">Con apoyo entregado</option><option value="noine">Sin INE</option>' + (A.esAdmin() ? '' : '<option value="mias">Registradas por mí</option>') + '</select>' +
         '<button class="btn btn-primario" id="pNueva" aria-label="Registrar persona">' + ico('userPlus') + '<span>Registrar persona</span></button></div>' +
         '<p class="conteo" id="pConteo"></p><div class="tabla-caja"><table class="tabla"><thead><tr><th>Nombre</th><th>Sección</th><th class="ocultar-cel">Grupo</th>' +
         '<th class="ocultar-cel">INE</th><th class="ocultar-cel">Registro</th><th>Mapa</th></tr></thead><tbody id="pFilas"></tbody></table></div>' +

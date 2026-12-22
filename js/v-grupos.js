@@ -1,167 +1,96 @@
-// Grupos: tarjetas con su avance, alta de grupos y la página de cada grupo (integrantes, mover, dar de baja).
+// Grupos: panorama del municipio (cómo van contra su meta) y directorio por sección. El detalle vive en grupo-detalle.js.
 (function () {
-  var D = window.Datos;
+  var D = window.Datos, G = window.GEO_CARRANZA;
   var filtros = null;
+  var TRAMOS = [['ok', 'Meta cumplida<small>100\u00a0% o más</small>', function (o) { return o.pc >= 100; }], ['cerca', 'Ya casi<small>85 a 99\u00a0%</small>', function (o) { return o.pc >= 85 && o.pc < 100; }],
+    ['medio', 'En camino<small>70 a 84\u00a0%</small>', function (o) { return o.pc >= 70 && o.pc < 85; }], ['bajo', 'Atrasados<small>menos de 70\u00a0%</small>', function (o) { return o.pc < 70; }]];
+  var VER = [['', 'Todos', function () { return true; }], ['nuevos', 'Con gente nueva', function (o) { return o.nuevos; }],
+    ['sinsup', 'Sin suplente', function (o) { return !o.g.suplente; }], ['iguales', 'Con nombres repetidos', function (o) { return o.repetidos; }],
+    ['quietos', 'Sin movimiento en 15 días', function (o) { return Date.now() - o.ultimo > 15 * D.DIA; }], ['espera', 'Con solicitudes en espera', function (o) { return o.abiertas; }]];
+  var tramo = function (k) { return TRAMOS.filter(function (t) { return t[0] === k; })[0]; };
+  var de = function (k) { return VER.filter(function (t) { return t[0] === k; })[0]; };
 
-  function nuevoGrupo() {
-    var A = App;
-    A.modal({
-      titulo: 'Nuevo grupo', clase: 'modal-form',
-      html: '<form class="form" onsubmit="return false"><label class="campo"><span>Nombre del grupo</span><input name="nombre" placeholder="Ej.: Mujeres del barrio Centro" required></label>' +
-        '<label class="campo"><span>Sección</span><select name="seccion">' + A.opcionesSeccion('01') + '</select></label>' +
-        '<label class="campo"><span>Meta de integrantes</span><input name="meta" type="number" min="5" max="200" value="25" inputmode="numeric"></label>' +
-        '<p class="suave">El responsable se escoge después, entre sus integrantes.</p><p class="error-form" hidden></p></form>',
-      acciones: [{ texto: 'Cancelar' }, { texto: 'Crear grupo', clase: 'btn-primario', ico: 'check', accion: function (m) {
-        var f = m.querySelector('form'), nombre = f.elements.nombre.value.trim();
-        if (nombre.length < 3) { var e = m.querySelector('.error-form'); e.textContent = 'Escriba el nombre del grupo.'; e.hidden = false; return false; }
-        var g = { id: D.nuevoId('g'), nombre: nombre, seccion: f.elements.seccion.value, meta: Math.max(5, +f.elements.meta.value || 25),
-          responsable: null, creado: Date.now(), por: A.usuario.id };
-        D.db.grupos.push(g); D.porId[g.id] = g;
-        D.mov({ tipo: 'grupo', grupo: g.id, por: A.usuario.id, seccion: g.seccion });
-        D.guardar(); A.aviso('Grupo creado: ' + nombre, 'ok');
-        A.ir('#/grupos/' + g.id);
-      } }]
-    });
+  function renglon(o, conSeccion) {
+    var A = App, g = o.g, resp = D.porId[g.responsable], sup = D.porId[g.suplente], corto = function (p) { return A.esc(p.nombre + ' ' + p.ap1); };
+    var t = TRAMOS.filter(function (x) { return x[2](o); })[0][0];
+    return '<li><a class="gr" href="#/grupos/' + g.id + '"><span class="gr-nom"><b>' + A.esc(g.nombre) + '</b><small>' + (conSeccion ? 'Sección ' + g.seccion + ' · ' : '') +
+      (resp ? corto(resp) : 'Sin responsable') + (sup ? ' y ' + corto(sup) : '') + '</small></span>' +
+      '<span class="gr-marcas">' + (o.nuevos ? '<span class="et et-nuevo">+' + o.nuevos + ' esta semana</span>' : '') +
+      (o.abiertas ? '<span class="et">' + o.abiertas + ' en espera</span>' : '') +
+      (o.repetidos ? '<span class="et et-aviso">' + o.repetidos + (o.repetidos === 1 ? ' nombre repetido' : ' nombres repetidos') + '</span>' : '') + '</span>' +
+      '<span class="gr-av"><strong>' + o.n + '<small>/' + g.meta + '</small></strong><span class="gr-riel v-' + t + '"><i style="width:' + Math.min(100, o.pc) + '%"></i></span><b>' + o.pc + ' %</b></span></a></li>';
   }
 
-  function agregarIntegrante(g) {
-    var A = App, cand = D.db.personas.filter(function (p) { return p.grupo !== g.id; })
-      .sort(function (a, b) {  // primero los de la misma sección, y entre ellos los que no tienen grupo
-        return ((b.seccion === g.seccion) - (a.seccion === g.seccion)) || ((!b.grupo) - (!a.grupo));
-      });
-    A.modal({
-      titulo: 'Agregar a ' + A.esc(g.nombre), clase: 'modal-form',
-      html: '<label class="buscador">' + ico('search') + '<input id="agBuscar" type="search" placeholder="Buscar persona por nombre" aria-label="Buscar persona"></label>' +
-        '<ul class="lista-elegir" id="agLista"></ul><button class="btn btn-texto" id="agNueva">' + ico('userPlus') + 'No está: registrar persona nueva</button>',
-      alAbrir: function (m, cerrar) {
-        var pintar = function () {
-          var t = m.querySelector('#agBuscar').value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-          var lista = cand.filter(function (p) {
-            return !t || t.split(/\s+/).every(function (w) { return D.nombre(p).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').indexOf(w) >= 0; });
-          }).slice(0, 12);
-          m.querySelector('#agLista').innerHTML = lista.map(function (p) {
-            var otro = D.porId[p.grupo];
-            return '<li><button data-id="' + p.id + '"><span class="avatar chico">' + p.nombre[0] + p.ap1[0] + '</span><span><b>' + A.esc(D.nombre(p)) + '</b>' +
-              '<small>Sección ' + p.seccion + ' · ' + (otro ? 'hoy en ' + A.esc(otro.nombre) : 'sin grupo') + '</small></span>' + ico('plus') + '</button></li>';
-          }).join('') || '<li class="vacio">Nadie con ese nombre.</li>';
-        };
-        pintar();
-        m.querySelector('#agBuscar').addEventListener('input', pintar);
-        m.querySelector('#agLista').addEventListener('click', function (e) {
-          var b = e.target.closest('button[data-id]'); if (!b) return;
-          var p = D.porId[b.dataset.id], antes = D.porId[p.grupo];
-          if (p.grupo === g.id) return;  // doble toque: ya entró
-          App.cambiarGrupo(p, g.id, antes ? 'Agregado desde el grupo' : '');
-          cerrar(); A.aviso(D.nombre(p) + (antes ? ' pasó de ' + antes.nombre : ' entró al grupo'), 'ok'); A.refrescar();
-        });
-        m.querySelector('#agNueva').addEventListener('click', function () {
-          cerrar(); App.nuevaPersona({ seccion: g.seccion, grupo: g.id });
-        });
-      }
-    });
-  }
+  function lista(el) {
+    var A = App, todos = D.resumenGrupos();
+    var f = (A.conservar && filtros) || { texto: '', seccion: '', orden: 'seccion', tramo: '', ver: '' };
+    var ruta = A.ruta(); if (ruta.q.seccion && !A.conservar) f.seccion = ruta.q.seccion;
+    filtros = f;
+    var gente = todos.reduce(function (s, o) { return s + o.n; }, 0), nuevos = todos.reduce(function (s, o) { return s + o.nuevos; }, 0);
+    A.sub('Quién los lleva y cómo van');
+    el.innerHTML = '<section class="gp"><div class="gp-total"><strong>' + todos.length + '</strong><span>grupos en<br>' + G.secciones.length + ' secciones</span></div>' +
+      '<div class="gp-reparto"><div class="gp-barra" aria-hidden="true">' + TRAMOS.map(function (t) {
+        return '<i class="v-' + t[0] + '" style="flex:' + todos.filter(t[2]).length + '"></i>'; }).join('') + '</div>' +
+      '<div class="gp-ley" role="group" aria-label="Filtrar por avance">' + TRAMOS.map(function (t) {
+        return '<button data-tramo="' + t[0] + '"><i class="v-' + t[0] + '"></i><b>' + todos.filter(t[2]).length + '</b><span>' + t[1] + '</span></button>'; }).join('') + '</div></div>' +
+      '<dl class="gp-datos"><div><dt>Integrantes</dt><dd>' + A.num(gente) + '</dd></div><div><dt>Por grupo, en promedio</dt><dd>' + (todos.length ? Math.round(gente / todos.length) : 0) + '</dd></div>' +
+      '<div><dt>Entraron esta semana</dt><dd>' + A.num(nuevos) + '</dd></div></dl></section>' +
 
-  function mover(p, g) {
-    var A = App, otros = D.db.grupos.filter(function (x) { return x.id !== g.id; })
-      .sort(function (a, b) { return (b.seccion === g.seccion) - (a.seccion === g.seccion) || a.nombre.localeCompare(b.nombre); });
-    A.modal({
-      titulo: 'Mover a ' + A.esc(D.nombre(p)), clase: 'modal-form',
-      html: '<label class="campo"><span>Nuevo grupo</span><select id="mvGrupo">' + otros.map(function (x) {
-        return '<option value="' + x.id + '">' + A.esc(x.nombre) + ' (sección ' + x.seccion + ')</option>'; }).join('') + '</select></label>' +
-        '<label class="campo"><span>Motivo</span><input id="mvNota" placeholder="Ej.: se cambió de domicilio"></label>',
-      acciones: [{ texto: 'Cancelar' }, { texto: 'Mover', clase: 'btn-primario', ico: 'swap', accion: function (m) {
-        var destino = m.querySelector('#mvGrupo').value;
-        var nota = m.querySelector('#mvNota').value.trim();
-        if (g.responsable === p.id) { g.responsable = null; nota = (nota ? nota + '. ' : '') + 'Era responsable: el grupo quedó sin responsable'; }
-        App.cambiarGrupo(p, destino, nota);
-        A.aviso(D.nombre(p) + ' pasó a ' + D.porId[destino].nombre, 'ok'); A.refrescar();
-      } }]
-    });
-  }
+      '<div class="herramientas"><label class="buscador">' + ico('search') + '<input id="gBuscar" type="search" placeholder="Buscar grupo o a quien lo lleva" aria-label="Buscar grupo o a quien lo lleva"></label>' +
+      '<select id="gSeccion" aria-label="Sección">' + A.opcionesSeccion(f.seccion, true) + '</select>' +
+      '<select id="gOrden" aria-label="Ordenar"><option value="seccion">Por sección</option><option value="avance">Más avanzados</option><option value="rezago">Más atrasados</option>' +
+      '<option value="grande">Con más gente</option><option value="nuevo">Más nuevos</option><option value="nombre">Por nombre</option></select>' +
+      '<button class="btn btn-primario" id="gNuevo" aria-label="Nuevo grupo">' + ico('folderPlus') + '<span>Nuevo grupo</span></button></div>' +
+      '<div class="chips" id="gVer" role="group" aria-label="Mostrar">' + VER.map(function (v) {
+        return '<button data-ver="' + v[0] + '">' + v[1] + ' <span>' + todos.filter(v[2]).length + '</span></button>'; }).join('') + '</div>' +
+      '<nav class="gs-saltos" id="gSaltos" aria-label="Ir a una sección"></nav><p class="conteo" id="gConteo" aria-live="polite"></p><div id="gLista"></div>';
 
-  function baja(p, g) {
-    var A = App;
-    A.modal({
-      titulo: 'Sacar del grupo', clase: 'modal-form',
-      html: '<p><b>' + A.esc(D.nombre(p)) + '</b> saldrá de <b>' + A.esc(g.nombre) + '</b>. Sigue registrada en Personas.</p>' +
-        '<label class="campo"><span>Motivo</span><select id="bjNota"><option>Ya no quiso participar</option><option>Se fue a vivir fuera</option>' +
-        '<option>Duplicado en otro grupo</option><option>Falleció</option></select></label>',
-      acciones: [{ texto: 'Cancelar' }, { texto: 'Sacar del grupo', clase: 'btn-peligro', ico: 'userMinus', accion: function (m) {
-        var nota = m.querySelector('#bjNota').value;
-        if (g.responsable === p.id) { g.responsable = null; nota += '. Era responsable: el grupo quedó sin responsable'; }
-        App.cambiarGrupo(p, null, nota);
-        A.aviso(D.nombre(p) + ' salió del grupo', 'ok'); A.refrescar();
-      } }]
-    });
-  }
-
-  function detalle(el, g) {
-    var A = App, s = D.seccion[g.seccion], gente = D.integrantes(g.id).sort(function (a, b) { return a.ap1.localeCompare(b.ap1); });
-    var resp = D.porId[g.responsable], conIne = gente.filter(function (p) { return p.ine; }).length;
-    var movs = D.db.movs.filter(function (m) { return m.grupo === g.id || m.de === g.id; }).slice(0, 10);
-    A.sub('Sección ' + s.id + ' · ' + s.nombre);
-    el.innerHTML = '<a class="btn-texto" href="#/grupos">' + ico('back') + 'Regresar a grupos</a>' +
-      '<section class="grupo-cab tarjeta"><div><small>Sección ' + s.id + ' · ' + A.esc(s.nombre) + '</small><h2>' + A.esc(g.nombre) + '</h2>' +
-      '<p class="suave">Responsable: ' + (resp ? '<b>' + A.esc(D.nombre(resp)) + '</b>' : 'sin asignar') + ' · Creado ' + A.fecha(g.creado) + ' por ' + A.esc(D.usuario(g.por).nombre) + '</p></div>' +
-      '<div class="grupo-avance"><strong>' + gente.length + '<small>/' + g.meta + '</small></strong><span class="barra-av"><span style="width:' + Math.min(100, A.pct(gente.length, g.meta)) + '%"></span></span>' +
-      '<small>' + A.pct(gente.length, g.meta) + '% de la meta · ' + conIne + ' con INE</small></div></section>' +
-      '<div class="herramientas"><button class="btn btn-primario" id="gAgregar">' + ico('userPlus') + 'Agregar integrante</button>' +
-      '<a class="btn btn-secundario" href="#/mapa?seccion=' + s.id + '">' + ico('map') + 'Ver en el mapa</a></div>' +
-      '<div class="rejilla-2 ancho-izq"><article class="tarjeta"><h3>Integrantes (' + gente.length + ')</h3><ul class="integrantes">' + gente.map(function (p) {
-        return '<li><button class="int-nom" data-ficha="' + p.id + '"><span class="avatar chico">' + p.nombre[0] + p.ap1[0] + '</span><span><b>' + A.esc(D.nombre(p)) + '</b>' +
-          '<small>' + (p.id === g.responsable ? 'Responsable · ' : '') + (p.ine ? 'Con INE' : 'Sin INE') + (p.tel ? ' · ' + App.telProtegido(p.tel) : '') + '</small></span></button>' +
-          '<span class="int-acc">' + (p.id !== g.responsable ? '<button class="btn-icono" data-resp="' + p.id + '" title="Hacer responsable" aria-label="Hacer responsable">' + ico('shield') + '</button>' : '') +
-          '<button class="btn-icono" data-mover="' + p.id + '" title="Mover a otro grupo" aria-label="Mover a otro grupo">' + ico('swap') + '</button>' +
-          '<button class="btn-icono peligro" data-baja="' + p.id + '" title="Sacar del grupo" aria-label="Sacar del grupo">' + ico('userMinus') + '</button></span></li>';
-      }).join('') + '</ul>' + (gente.length ? '' : '<p class="vacio">Este grupo todavía no tiene integrantes.</p>') + '</article>' +
-      '<article class="tarjeta"><h3>Movimientos del grupo</h3><ul class="movs compacto">' + (movs.map(window.filaMov).join('') || '<li class="vacio">Sin movimientos.</li>') + '</ul></article></div>';
-
-    el.querySelector('#gAgregar').addEventListener('click', function () { agregarIntegrante(g); });
-    el.querySelector('.integrantes').addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.ficha) App.fichaPersona(b.dataset.ficha);
-      if (b.dataset.mover) mover(D.porId[b.dataset.mover], g);
-      if (b.dataset.baja) baja(D.porId[b.dataset.baja], g);
-      if (b.dataset.resp) {
-        g.responsable = b.dataset.resp;
-        D.mov({ tipo: 'responsable', persona: b.dataset.resp, grupo: g.id, por: A.usuario.id, seccion: g.seccion }); A.aviso('Nuevo responsable: ' + D.nombre(D.porId[b.dataset.resp]), 'ok'); A.refrescar(); }
-    });
+    var $ = function (q) { return el.querySelector(q); };
+    var pintar = function () {
+      var t = A.sinAcentos(f.texto).split(/\s+/).filter(Boolean);
+      var sale = todos.filter(function (o) {
+        if (f.seccion && o.g.seccion !== f.seccion || f.tramo && !tramo(f.tramo)[2](o) || !de(f.ver)[2](o)) return false;
+        var h = t.length && A.sinAcentos([o.g.nombre].concat([o.g.responsable, o.g.suplente].map(function (id) { return D.porId[id] ? D.nombre(D.porId[id]) : ''; })).join(' '));
+        return t.every(function (w) { return h.indexOf(w) >= 0; });
+      }).sort({
+        seccion: function (a, b) { return a.g.seccion.localeCompare(b.g.seccion) || b.pc - a.pc; }, avance: function (a, b) { return b.pc - a.pc; },
+        rezago: function (a, b) { return a.pc - b.pc; }, grande: function (a, b) { return b.n - a.n; },
+        nuevo: function (a, b) { return b.g.creado - a.g.creado; }, nombre: function (a, b) { return a.g.nombre.localeCompare(b.g.nombre); }
+      }[f.orden]);
+      el.querySelectorAll('[data-tramo]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tramo === f.tramo)); });
+      el.querySelectorAll('[data-ver]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.ver === f.ver)); });
+      $('#gConteo').textContent = sale.length === todos.length ? 'Se ven todos los grupos' : 'Se ven ' + sale.length + ' de ' + todos.length + ' grupos';
+      var porSec = {}; sale.forEach(function (o) { (porSec[o.g.seccion] = porSec[o.g.seccion] || []).push(o); });
+      var secs = f.orden === 'seccion' ? Object.keys(porSec).sort() : [];
+      $('#gSaltos').hidden = secs.length < 2;
+      $('#gSaltos').innerHTML = secs.map(function (id) { return '<button data-salto="' + id + '" aria-label="Sección ' + id + ', ' + A.esc(D.seccion[id].nombre) + '">' + id + '</button>'; }).join('');
+      $('#gLista').innerHTML = !sale.length ? '<p class="vacio">No hay grupos con ese filtro.</p>' :
+        f.orden !== 'seccion' ? '<ul class="gs-lista suelta">' + sale.map(function (o) { return renglon(o, true); }).join('') + '</ul>' :
+        secs.map(function (id) {
+          var os = porSec[id], n = os.reduce(function (s, o) { return s + o.n; }, 0), enl = D.porId[D.db.enlaces[id]];
+          return '<section class="gs" id="gs-' + id + '"><header><strong>' + id + '</strong><div><h3>' + A.esc(D.seccion[id].nombre) + '</h3><p>' + os.length + (os.length === 1 ? ' grupo · ' : ' grupos · ') + A.num(n) + ' integrantes</p>' +
+            (enl ? '<p>Enlace: ' + A.esc(enl.nombre + ' ' + enl.ap1) + '</p>' : '') + '</div></header><ul class="gs-lista">' + os.map(function (o) { return renglon(o); }).join('') + '</ul></section>';
+        }).join('');
+    };
+    $('#gBuscar').value = f.texto; $('#gOrden').value = f.orden;
+    $('#gBuscar').addEventListener('input', function (e) { f.texto = e.target.value; pintar(); });
+    $('#gSeccion').addEventListener('change', function (e) { f.seccion = e.target.value; pintar(); });
+    $('#gOrden').addEventListener('change', function (e) { f.orden = e.target.value; pintar(); });
+    el.onclick = function (e) {
+      var b = e.target.closest('button'), x = b && b.dataset; if (!x) return;
+      if (x.tramo) { f.tramo = f.tramo === x.tramo ? '' : x.tramo; pintar(); }
+      if (x.ver !== undefined) { f.ver = x.ver; pintar(); }
+      if (x.salto) { var s = $('#gs-' + x.salto); window.scrollTo({ top: s.getBoundingClientRect().top + window.scrollY - 128, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+      if (b.id === 'gNuevo') A.grupos.editar(null);
+    };
+    pintar();
   }
 
   App.vistas.grupos = {
     render: function (el, ruta) {
-      var A = App;
-      if (ruta.id) { var g = D.porId[ruta.id]; if (g) return detalle(el, g); }
-      var f = (A.conservar && filtros) || { texto: '', seccion: ruta.q.seccion || '', orden: 'avance' };
-      filtros = f;
-      A.sub(D.db.grupos.length + ' grupos en el municipio');
-      el.innerHTML = '<div class="herramientas"><label class="buscador">' + ico('search') + '<input id="gBuscar" type="search" placeholder="Buscar grupo" aria-label="Buscar grupo"></label>' +
-        '<select id="gSeccion" aria-label="Sección">' + A.opcionesSeccion(f.seccion, true) + '</select>' +
-        '<select id="gOrden" aria-label="Ordenar"><option value="avance">Más avanzados</option><option value="rezago">Más atrasados</option><option value="nuevo">Más nuevos</option><option value="nombre">Por nombre</option></select>' +
-        '<button class="btn btn-primario" id="gNuevo" aria-label="Nuevo grupo">' + ico('folderPlus') + '<span>Nuevo grupo</span></button></div><div class="grupos" id="gLista"></div>';
-      var pintar = function () {
-        var t = f.texto.toLowerCase();
-        var lista = D.db.grupos.filter(function (g) {
-          return (!f.seccion || g.seccion === f.seccion) && (!t || g.nombre.toLowerCase().indexOf(t) >= 0);
-        }).map(function (g) { var n = D.integrantes(g.id).length; return { g: g, n: n, p: n / g.meta }; });
-        lista.sort({
-          avance: function (a, b) { return b.p - a.p; }, rezago: function (a, b) { return a.p - b.p; },
-          nuevo: function (a, b) { return b.g.creado - a.g.creado; }, nombre: function (a, b) { return a.g.nombre.localeCompare(b.g.nombre); }
-        }[f.orden]);
-        el.querySelector('#gLista').innerHTML = lista.map(function (o) {
-          var g = o.g, resp = D.porId[g.responsable], pc = Math.round(o.p * 100);
-          return '<a class="grupo-tarjeta" href="#/grupos/' + g.id + '"><div class="gt-cab"><span class="gt-sec">Sección ' + g.seccion + '</span>' +
-            (pc >= 100 ? '<span class="et et-ok">' + ico('check') + 'Meta cumplida</span>' : pc < 40 ? '<span class="et et-aviso">Atrasado</span>' : '') + '</div>' +
-            '<h3>' + A.esc(g.nombre) + '</h3><p class="suave">' + (resp ? 'Responsable: ' + A.esc(resp.nombre + ' ' + resp.ap1) : 'Sin responsable') + '</p>' +
-            '<span class="gt-num">' + o.n + ' <small>de ' + g.meta + ' integrantes</small></span><span class="barra-av"><span style="width:' + Math.min(100, pc) + '%"></span></span></a>';
-        }).join('') || '<p class="vacio">No hay grupos con ese filtro.</p>';
-      };
-      el.querySelector('#gBuscar').value = f.texto; el.querySelector('#gOrden').value = f.orden;
-      el.querySelector('#gBuscar').addEventListener('input', function (e) { f.texto = e.target.value; pintar(); });
-      el.querySelector('#gSeccion').addEventListener('change', function (e) { f.seccion = e.target.value; pintar(); });
-      el.querySelector('#gOrden').addEventListener('change', function (e) { f.orden = e.target.value; pintar(); });
-      el.querySelector('#gNuevo').addEventListener('click', nuevoGrupo);
-      pintar();
-    }
+      var g = ruta.id && D.porId[ruta.id];
+      if (g) App.detalleGrupo(el, g, ruta); else lista(el);
+    },
+    salir: function () { App.salirGrupo(App.$('#vista')); }
   };
 })();

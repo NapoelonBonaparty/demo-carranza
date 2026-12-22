@@ -3,18 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#072f38">
+<meta name="theme-color" content="#4c0c1f">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23083540'/%3E%3Cpath d='M16 27s8-7.6 8-14a8 8 0 1 0-16 0c0 6.4 8 14 8 14z' fill='%23dfe9cd'/%3E%3Ccircle cx='16' cy='13' r='3.2' fill='%23083540'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23560d23'/%3E%3Cpath d='M16 27s8-7.6 8-14a8 8 0 1 0-16 0c0 6.4 8 14 8 14z' fill='%23fbeccb'/%3E%3Ccircle cx='16' cy='13' r='3.2' fill='%23560d23'/%3E%3C/svg%3E">
 <title>Red Territorial · Venustiano Carranza (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="css/base.css?v=25">
-<link rel="stylesheet" href="css/login.css?v=25">
-<link rel="stylesheet" href="css/vistas.css?v=25">
-<link rel="stylesheet" href="css/tablero.css?v=25">
-<link rel="stylesheet" href="css/ubicar.css?v=25">
+<link rel="stylesheet" href="css/base.css?v=26">
+<link rel="stylesheet" href="css/login.css?v=26">
+<link rel="stylesheet" href="css/vistas.css?v=26">
+<link rel="stylesheet" href="css/tablero.css?v=26">
+<link rel="stylesheet" href="css/ubicar.css?v=26">
+<link rel="stylesheet" href="css/grupos.css?v=26">
+<link rel="stylesheet" href="css/apoyos.css?v=26">
 </head>
 <body>
 
@@ -31,7 +33,7 @@
     <div class="entrada-mapa" id="entradaMapa" aria-hidden="true"></div>
     <div class="entrada-texto">
       <h1>Toda la organización del municipio en un solo mapa.</h1>
-      <p>Cada sección con su avance, sus grupos y los apoyos que ya se entregaron.</p>
+      <p>Cada sección con su avance, sus grupos y lo que pide la gente.</p>
     </div>
   </aside>
 
@@ -48,7 +50,7 @@
         </button>
         <button type="button" class="rol" role="radio" aria-checked="false" data-rol="capturista">
           <span class="rol-ico" data-ico="clipboard"></span>
-          <span class="rol-txt"><strong>Demo Capturista</strong><small>Registra personas, arma grupos y pide apoyos</small></span>
+          <span class="rol-txt"><strong>Demo Capturista</strong><small>Registra personas, arma grupos y manda solicitudes</small></span>
         </button>
       </div>
 
@@ -112,22 +114,26 @@
 <div id="avisos" class="avisos" aria-live="polite"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
-<script src="js/geo-carranza.js?v=25"></script>
-<script src="js/calles-carranza.js?v=25"></script>
-<script src="js/iconos.js?v=25"></script>
-<script src="js/catalogos.js?v=25"></script>
-<script src="js/datos.js?v=25"></script>
-<script src="js/app.js?v=25"></script>
-<script src="js/tablero.js?v=25"></script>
-<script src="js/ubicar.js?v=25"></script>
-<script src="js/v-inicio.js?v=25"></script>
-<script src="js/v-mapa.js?v=25"></script>
-<script src="js/v-personas.js?v=25"></script>
-<script src="js/ficha-persona.js?v=25"></script>
-<script src="js/v-grupos.js?v=25"></script>
-<script src="js/v-movimientos.js?v=25"></script>
-<script src="js/v-apoyos.js?v=25"></script>
-<script src="js/v-ajustes.js?v=25"></script>
+<script src="js/geo-carranza.js?v=26"></script>
+<script src="js/calles-carranza.js?v=26"></script>
+<script src="js/iconos.js?v=26"></script>
+<script src="js/catalogos.js?v=26"></script>
+<script src="js/datos.js?v=26"></script>
+<script src="js/red.js?v=26"></script>
+<script src="js/app.js?v=26"></script>
+<script src="js/tablero.js?v=26"></script>
+<script src="js/ubicar.js?v=26"></script>
+<script src="js/v-inicio.js?v=26"></script>
+<script src="js/v-mapa.js?v=26"></script>
+<script src="js/v-personas.js?v=26"></script>
+<script src="js/ficha-persona.js?v=26"></script>
+<script src="js/grupo-ventanas.js?v=26"></script>
+<script src="js/grupo-detalle.js?v=26"></script>
+<script src="js/v-grupos.js?v=26"></script>
+<script src="js/v-movimientos.js?v=26"></script>
+<script src="js/apoyo-ventanas.js?v=26"></script>
+<script src="js/v-apoyos.js?v=26"></script>
+<script src="js/v-ajustes.js?v=26"></script>
 <script>App.arrancar();</script>
 </body>
 </html>
